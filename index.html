@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel de currículos</title>
+<meta name="claude:search" content="Painel interativo para recrutadores que mostra currículos analisados por IA, com uma coruja mascote que acompanha o mouse e comenta cada candidato. Dá para escolher a vaga, buscar candidatos, filtrar por nota e abrir os pontos fortes, as lacunas e a justificativa. Visual em roxo elétrico e verde esmeralda com ranking, histograma e anel de nota. Parecido com um ATS ou dashboard de RH.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{--bg:#f5f3ff;--surface:#fff;--ink:#1e1b4b;--mute:#6b6490;--line:#e4defa;--ok:#059669;--mid:#b87408;--low:#c4493b;--soft:#ede9fe;--brand:#7C3AED;--brand-ink:#fff;--shadow:0 10px 30px -12px rgba(76,29,149,.35);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0a1f;--surface:#1e1433;--ink:#f5f3ff;--mute:#a99ccf;--line:#2e2250;--ok:#10B981;--mid:#e8a93a;--low:#ee7b6c;--soft:#2a1d4a;--brand:#8B5CF6;--shadow:0 10px 30px -12px rgba(0,0,0,.7);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f0a1f;--surface:#1e1433;--ink:#f5f3ff;--mute:#a99ccf;--line:#2e2250;--ok:#10B981;--mid:#e8a93a;--low:#ee7b6c;--soft:#2a1d4a;--brand:#8B5CF6;--shadow:0 10px 30px -12px rgba(0,0,0,.7);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.15}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 20px 48px}
+
+/* topo com mascote */
+.hero{display:flex;flex-wrap:wrap;gap:18px 22px;align-items:center;padding:22px 26px;margin-bottom:26px;border-radius:20px;color:#fff;background:linear-gradient(120deg,#4C1D95 0%,#7C3AED 58%,#059669 135%);box-shadow:var(--shadow)}
+.badge{width:104px;height:104px;flex:none;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.28);display:grid;place-items:center}
+.mascot{width:86px;height:86px;animation:float 4s ease-in-out infinite}
+.mascot.busy{animation:hop .55s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-4px)}}
+@keyframes hop{50%{transform:translateY(-9px)}}
+.lid{transform-box:fill-box;transform-origin:center top;transform:scaleY(0);animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96.5%{transform:scaleY(1.06)}}
+.pup{transition:transform .08s linear}
+.hero-txt{flex:1;min-width:230px}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:700}
+.sub{color:rgba(255,255,255,.82);margin:4px 0 10px}
+.fala{display:inline-block;max-width:100%;margin:0;background:#fff;color:#2e1065;font-weight:600;font-size:.95rem;padding:7px 14px;border-radius:14px 14px 14px 4px}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+
+select,input,textarea,button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:42px}
+button{cursor:pointer;font-weight:600}
+button.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+button.primary:hover{filter:brightness(1.1)}
+button.primary:disabled{opacity:.6;cursor:wait}
+.hero button.primary{background:#10B981;border-color:#10B981;color:#03251c}
+.hero select{border-color:transparent}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.hero :focus-visible{outline-color:#fff}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-bottom:22px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.stat b{display:block;font:700 2.1rem/1 "Bricolage Grotesque",sans-serif;color:var(--ok)}
+.stat span{color:var(--mute);font-size:.92rem}
+.hist{padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.hist h2{font-size:1.05rem;margin-bottom:2px}
+.hist p{margin:0 0 12px;color:var(--mute);font-size:.92rem}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px}
+.bin{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;background:none;border:0;padding:0;min-height:0}
+.bin i{display:block;width:100%;border-radius:8px 8px 0 0;background:var(--soft);min-height:4px;transition:height .25s,background .2s}
+.bin:hover i{background:var(--brand);opacity:.55}
+.bin[aria-pressed=true] i{background:var(--ok);opacity:1}
+.bin small{color:var(--mute);font-weight:400;font-size:.8rem}
+.filters{display:flex;flex-wrap:wrap;gap:10px;padding:22px 0 12px;align-items:center}
+.filters input[type=search]{flex:1;min-width:180px}
+.list{list-style:none;margin:0;padding:0}
+.list li{margin-bottom:8px}
+.row{display:grid;grid-template-columns:30px 1fr 56px;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px 14px;font-weight:400}
+.row:hover{border-color:var(--brand)}
+.row[aria-current=true]{border-color:var(--brand);background:var(--soft);box-shadow:inset 4px 0 0 var(--brand)}
+.pos{color:var(--mute);font-variant-numeric:tabular-nums;font-weight:600}
+.nm{font-weight:600;display:block}
+.em{color:var(--mute);font-size:.9rem}
+.track{height:6px;background:var(--soft);border-radius:3px;margin-top:6px;overflow:hidden}
+.row[aria-current=true] .track{background:var(--surface)}
+.track i{display:block;height:100%;border-radius:3px}
+.sc{font:700 1.4rem "Bricolage Grotesque",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.empty{padding:28px 6px;color:var(--mute)}
+aside{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--brand);border-radius:18px;padding:24px;box-shadow:var(--shadow);position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}
+@media (max-width:860px){aside{position:static}}
+.top{display:flex;gap:16px;align-items:center;margin-bottom:16px}
+.ring{width:100px;height:100px;flex:none}
+.ring text{font:700 28px "Bricolage Grotesque",sans-serif;fill:var(--ink)}
+aside h2{font-size:1.4rem}
+aside h3{font-size:1rem;margin:18px 0 6px;color:var(--brand)}
+aside ul{margin:0;padding-left:20px}
+aside li{margin-bottom:4px}
+.verdict{display:inline-block;font-weight:600;font-size:.9rem;padding:2px 12px;border-radius:99px;background:var(--soft);margin-top:6px}
+.note{margin-bottom:22px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--brand);box-shadow:var(--shadow);font-size:.95rem;display:none}
+.note.on{display:block}
+.note label{display:block;font-weight:600;margin-top:8px}.note input,.note textarea{width:100%;margin:4px 0 8px}.note textarea{min-height:90px}#erro{color:var(--low);margin:0 0 12px}
+#msg{color:var(--ok);font-weight:600}
+.item{display:flex;align-items:center;gap:8px}
+.item .row{flex:1;min-width:0}
+.cmp input{width:20px;height:20px;min-height:0;padding:0;margin:0;accent-color:var(--brand);cursor:pointer}
+.cmpbar{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;margin-bottom:12px;border-radius:12px;background:var(--soft);border:1px solid var(--brand)}
+.cmpbar.on{display:flex}
+.cmpbar span{flex:1;min-width:160px}
+#cmpPainel{display:none;margin-bottom:26px;padding:22px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--ok);border-radius:18px;box-shadow:var(--shadow)}
+#cmpPainel.on{display:block}
+.cmphead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.cmphead h2{font-size:1.3rem}
+.aviso{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:var(--soft);border-left:4px solid var(--mid)}
+.cols{display:grid;gap:16px}
+.col{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.col.best{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.col h3{font-size:1.15rem}
+.col h4{font:700 .95rem "Bricolage Grotesque",sans-serif;margin:14px 0 4px;color:var(--brand)}
+.col ul{margin:0;padding-left:18px}
+.col li{margin-bottom:4px}
+.col p{margin:0}
+.big{font:700 2.6rem/1 "Bricolage Grotesque",sans-serif;margin:12px 0 6px}
+.big small{font-size:1rem;color:var(--mute);font-weight:400}
+@media (max-width:860px){.cols{grid-template-columns:1fr!important}}
+#relatorio{display:none}
+@media print{
+.wrap{display:none!important}
+body{background:#fff!important;color:#111!important}
+#relatorio{display:block;font:14px/1.4 "Source Sans 3",Arial,sans-serif;color:#111}
+#relatorio h1{font-size:22px;margin:0 0 4px;color:#4C1D95}
+#relatorio p{margin:0 0 14px;color:#555}
+#relatorio table{width:100%;border-collapse:collapse}
+#relatorio th{background:#7C3AED;color:#fff;text-align:left;padding:6px 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#relatorio td{padding:6px 8px;border-bottom:1px solid #ddd;vertical-align:top}
+#relatorio tr{break-inside:avoid}
+#relatorio ul{margin:0;padding-left:16px}
+#relatorio .nota{font-weight:700;font-size:16px}
+}
+.fala{white-space:pre-line}
+.brow{fill:none;stroke:#3b0f8c;stroke-width:3.5;stroke-linecap:round;opacity:0;transition:opacity .2s}
+.blush,.drop{opacity:0;transition:opacity .2s}
+.blush{fill:#F9A8D4}
+.drop{fill:#7DD3FC}
+.mascot.happy .brow-h,.mascot.happy .blush{opacity:1}
+.mascot.thinking .brow-t{opacity:1}
+.mascot.thinking .pup{transform:translate(4px,-5px)!important}
+.mascot.worried .brow-w,.mascot.worried .drop{opacity:1}
+.ask{display:flex;gap:8px;margin-top:12px;max-width:540px}
+.ask input{flex:1;min-width:0;border-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{min-height:32px;padding:3px 12px;font-size:.85rem;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:99px}
+.chips button:hover{background:rgba(255,255,255,.28)}
+@media (prefers-reduced-motion:reduce){.brow,.blush,.drop{transition:none}}
+@media (max-width:560px){.stats{grid-template-columns:1fr}.badge{width:84px;height:84px}.mascot{width:68px;height:68px}}
+@media (prefers-reduced-motion:reduce){.mascot,.mascot.busy,.lid{animation:none}.bin i,.pup{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="badge">
+    <svg class="mascot" id="mascote" viewBox="0 0 120 120" role="img" aria-label="Coruja mascote do painel">
+      <defs><linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C4B5FD"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs>
+      <path d="M24 34 L34 10 L54 28 Z" fill="#7C3AED"/>
+      <path d="M96 34 L86 10 L66 28 Z" fill="#7C3AED"/>
+      <path d="M20 66 Q8 94 34 108 Q28 88 34 70 Z" fill="#6D28D9"/>
+      <path d="M100 66 Q112 94 86 108 Q92 88 86 70 Z" fill="#6D28D9"/>
+      <ellipse cx="60" cy="68" rx="40" ry="44" fill="url(#gc)"/>
+      <ellipse cx="60" cy="87" rx="23" ry="22" fill="#6EE7B7"/>
+      <path d="M50 80 q5 5 10 0 M60 80 q5 5 10 0 M45 91 q5 5 10 0 M55 91 q5 5 10 0 M65 91 q5 5 10 0" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="42" cy="54" r="16" fill="#fff"/><circle cx="78" cy="54" r="16" fill="#fff"/>
+      <g class="pup"><circle cx="42" cy="54" r="8" fill="#1e1b4b"/><circle cx="39" cy="51" r="2.6" fill="#fff"/></g>
+      <g class="pup"><circle cx="78" cy="54" r="8" fill="#1e1b4b"/><circle cx="75" cy="51" r="2.6" fill="#fff"/></g>
+      <ellipse class="lid" cx="42" cy="54" rx="16.5" ry="16.5" fill="#A78BFA"/>
+      <ellipse class="lid" cx="78" cy="54" rx="16.5" ry="16.5" fill="#A78BFA"/>
+      <path d="M53 66 L67 66 L60 79 Z" fill="#10B981"/>
+      <ellipse class="blush" cx="27" cy="72" rx="7" ry="4.5"/><ellipse class="blush" cx="93" cy="72" rx="7" ry="4.5"/>
+      <path class="brow brow-h" d="M28 34 Q42 24 56 34 M64 34 Q78 24 92 34"/>
+      <path class="brow brow-t" d="M28 38 L56 38 M64 31 Q78 22 92 31"/>
+      <path class="brow brow-w" d="M26 41 L56 31 M94 41 L64 31"/>
+      <path class="drop" d="M104 22 Q110 32 104 36 Q98 32 104 22 Z"/>
+    </svg>
+  </div>
+  <div class="hero-txt">
+    <h1>Painel de currículos</h1>
+    <p class="sub" id="vagaDesc"></p>
+    <p class="fala" id="fala" role="status">Oi! Envie um currículo e eu avalio.</p>
+    <form class="ask" id="ask"><input id="pergunta" placeholder="Pergunte à coruja: quem é o melhor?" aria-label="Pergunte à coruja" autocomplete="off"><button class="primary" type="submit">Perguntar</button></form>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="tools">
+    <select id="vaga" aria-label="Vaga"></select>
+    <button class="primary" id="novo">Avaliar novo currículo</button>
+  </div>
+</header>
+<p id="erro" role="alert"></p>
+<form class="note" id="fm"><label for="vt">Título da vaga</label><input id="vt" name="vaga_titulo" required maxlength="80"><label for="vx">Descrição da vaga</label><textarea id="vx" name="vaga_texto" required></textarea><label for="pdf">Currículo em PDF</label><input id="pdf" name="arquivo" type="file" accept="application/pdf" required><button class="primary" id="env">Analisar currículo</button> <span id="msg" role="status"></span></form>
+
+<section id="cmpPainel" aria-live="polite"></section>
+
+<div class="grid">
+<main>
+  <div class="stats" id="stats"></div>
+  <section class="hist">
+    <h2>Distribuição das notas</h2>
+    <p>Clique em uma faixa para filtrar a lista.</p>
+    <div class="bars" id="bars"></div>
+  </section>
+  <div class="filters">
+    <input type="search" id="q" placeholder="Buscar por nome ou e-mail" aria-label="Buscar candidato">
+    <button id="limpa">Limpar filtros</button>
+    <button id="expCsv">Baixar planilha</button>
+    <button id="expPdf">Salvar em PDF</button>
+  </div>
+  <div class="cmpbar" id="cmpbar"></div>
+  <ol class="list" id="lista"></ol>
+</main>
+<aside id="det" aria-live="polite"></aside>
+</div>
+</div>
+
+<div id="relatorio" aria-hidden="true"></div>
+<script>
+let VAGAS=[],C=[];
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+
+const $=s=>document.querySelector(s);
+const st={vaga:null,q:"",bin:null,sel:null,cmp:[],open:false};
+const cor=s=>s>=70?"var(--ok)":s>=50?"var(--mid)":"var(--low)";
+const veredito=s=>s>=70?"Seguir para entrevista":s>=50?"Avaliar com cuidado":"Pouco aderente";
+const comentario=(s,n)=>{const p=n.split(" ")[0];return s>=85?`${p} é um ótimo encaixe para esta vaga!`:s>=70?`${p} tem um bom perfil. Vale chamar para conversar.`:s>=50?`${p} atende em parte. Confira as lacunas.`:`${p} está longe do que a vaga pede.`};
+const fala=t=>{$("#fala").textContent=t};
+
+/* expressões da coruja: happy, thinking, worried ou vazio (normal) */
+const expNota=s=>s>=70?"happy":s>=50?"thinking":"worried";
+function setExp(x){const m=$("#mascote");m.classList.remove("happy","thinking","worried");if(x)m.classList.add(x)}
+
+/* perguntas: a coruja responde com os dados que já estão na tela, sem chamar a IA */
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const atuais=()=>C.filter(c=>st.vaga==="__todas"||c.v===st.vaga).sort((a,b)=>b.s-a.s);
+const PARADAS=["quem","tem","sabe","conhece","experiencia","alguem","algum","alguma","que","com","para","vaga","candidato","candidatos","qual","quais","fala","fale","sobre","mais","tenha","usa"];
+function responder(q){
+  const t=norm(q),all=atuais(),sel=C.find(c=>c.id===st.sel);
+  const lista=a=>a.map(c=>`${c.n} (${c.s})`).join("\n");
+  const itens=a=>a.length?a.map(x=>"• "+x).join("\n"):"Nada apontado.";
+  if(!all.length)return["Ainda não tenho currículos nessa vaga. Envie um para eu avaliar.","thinking"];
+  if(/lacuna|ponto fraco|falta/.test(t))return sel?[`Lacunas de ${sel.n}:\n${itens(sel.lc)}`,expNota(sel.s)]:["Escolha um candidato na lista primeiro.","thinking"];
+  if(/forte|qualidade/.test(t))return sel?[`Pontos fortes de ${sel.n}:\n${itens(sel.pf)}`,expNota(sel.s)]:["Escolha um candidato na lista primeiro.","thinking"];
+  if(/por que|porque|justific|explica/.test(t))return sel?[sel.j,expNota(sel.s)]:["Escolha um candidato na lista primeiro.","thinking"];
+  if(/melhor|topo|maior nota|indic|recomend/.test(t)){const b=all[0];return[`O melhor é ${b.n}, com nota ${b.s}.${b.pf[0]?"\nDestaque: "+b.pf[0]:""}`,expNota(b.s)]}
+  if(/pior|menor nota|nota baixa|menos aderente|fraco/.test(t)){const w=all[all.length-1];return[`O menos aderente é ${w.n}, com nota ${w.s}.`,"worried"]}
+  if(/entrevist|chamar|seguir/.test(t)){const b=all.filter(c=>c.s>=70);return b.length?[`Eu chamaria para entrevista:\n${lista(b)}`,"happy"]:["Ninguém chegou a 70 ainda. Eu avaliaria os melhores com cuidado.","thinking"]}
+  if(/ranking|\btop\b|tres|3/.test(t))return[`Os três primeiros:\n${lista(all.slice(0,3))}`,"happy"];
+  if(/media/.test(t)){const m=Math.round(all.reduce((s,c)=>s+c.s,0)/all.length);return[`A nota média é ${m}, entre ${all.length} currículo${all.length>1?"s":""}.`,expNota(m)]}
+  if(/quantos|quantidade|total/.test(t))return[`Tenho ${all.length} currículo${all.length>1?"s":""} nessa vaga e ${all.filter(c=>c.s>=70).length} com nota 70 ou mais.`,"happy"];
+  const tok=t.split(/\W+/).filter(w=>w.length>=3&&!PARADAS.includes(w));
+  if(tok.length&&tok.length<=3){
+    const h=all.filter(c=>{const x=norm([...c.pf,...c.lc,c.j].join(" "));return tok.every(w=>x.includes(w))});
+    return h.length?[`Nas análises, “${tok.join(" ")}” aparece em:\n${lista(h)}`,"happy"]:[`Não achei “${tok.join(" ")}” nas análises dessa vaga. Eu só leio o resumo que a IA fez, não o currículo inteiro.`,"thinking"];
+  }
+  return[`Ainda não sei responder isso. Tente “quem é o melhor?”, “quantos candidatos?” ou “lacunas do selecionado”.`,"thinking"];
+}
+$("#ask").onsubmit=e=>{e.preventDefault();const i=$("#pergunta");if(!i.value.trim())return;const[t,x]=responder(i.value);fala(t);setExp(x);i.value=""};
+$("#chips").innerHTML=["Quem é o melhor?","Quem eu chamo para entrevista?","Quantos candidatos?","Lacunas do selecionado"].map(x=>`<button type="button">${x}</button>`).join("");
+document.querySelectorAll("#chips button").forEach(b=>b.onclick=()=>{const[t,x]=responder(b.textContent);fala(t);setExp(x)});
+
+$("#vaga").onchange=e=>{st.vaga=e.target.value;st.bin=null;st.sel=null;draw()};
+$("#q").oninput=e=>{st.q=e.target.value.toLowerCase();draw()};
+$("#limpa").onclick=()=>{st.q="";st.bin=null;$("#q").value="";draw()};
+$("#novo").onclick=()=>$("#fm").classList.toggle("on");
+
+/* exportar o ranking da vaga escolhida */
+const nomeVaga=()=>st.vaga==="__todas"?"Todas as vagas":st.vaga;
+function paraExportar(){
+  const a=atuais();
+  if(!a.length){fala("Não tenho currículos para exportar nessa vaga.");setExp("thinking")}
+  return a;
+}
+function baixarPlanilha(){
+  const a=paraExportar();if(!a.length)return;
+  const q=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`};
+  const cab=["Posição","Nome","E-mail","Vaga","Nota","Veredito","Pontos fortes","Lacunas","Justificativa"];
+  const linhas=a.map((c,i)=>[i+1,c.n,c.e==="sem e-mail"?"":c.e,c.v,c.s,veredito(c.s),c.pf.join(" | "),c.lc.join(" | "),c.j]);
+  const csv="\uFEFF"+[cab,...linhas].map(l=>l.map(q).join(";")).join("\r\n");
+  const slug=norm(nomeVaga()).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"vagas";
+  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  const l=document.createElement("a");
+  l.href=url;l.download=`ranking-${slug}-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(l);l.click();l.remove();URL.revokeObjectURL(url);
+  fala("Planilha pronta! Abra no Excel ou no Google Planilhas.");setExp("happy");
+}
+function salvarPdf(){
+  const a=paraExportar();if(!a.length)return;
+  const lis=x=>x.length?`<ul>${x.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:"—";
+  $("#relatorio").innerHTML=`<h1>Ranking de candidatos</h1><p>Vaga: ${esc(nomeVaga())} · gerado em ${new Date().toLocaleDateString("pt-BR")}</p>
+  <table><thead><tr><th>#</th><th>Candidato</th><th>Nota</th><th>Pontos fortes</th><th>Lacunas</th></tr></thead><tbody>${a.map((c,i)=>`<tr><td>${i+1}</td><td><b>${esc(c.n)}</b><br>${esc(c.e)}${st.vaga==="__todas"?"<br>"+esc(c.v):""}</td><td class="nota" style="color:${c.s>=70?"#059669":c.s>=50?"#b87408":"#c4493b"}">${c.s}</td><td>${lis(c.pf)}</td><td>${lis(c.lc)}</td></tr>`).join("")}</tbody></table>`;
+  fala("Abrindo a impressão. Escolha “Salvar como PDF” como destino.");setExp("happy");
+  setTimeout(()=>window.print(),80);
+}
+$("#expCsv").onclick=baixarPlanilha;
+$("#expPdf").onclick=salvarPdf;
+
+/* comparar 2 ou 3 candidatos lado a lado (usa só os dados já salvos, sem chamar a IA) */
+function alternar(id,box){
+  if(box.checked){
+    if(st.cmp.length>=3){box.checked=false;fala("Só consigo comparar até 3 candidatos por vez.");setExp("thinking");return}
+    st.cmp.push(id);
+  }else st.cmp=st.cmp.filter(x=>x!==id);
+  barra();
+  if(st.open&&st.cmp.length>=2)comparar(false);
+}
+function barra(){
+  st.cmp=st.cmp.filter(id=>C.some(c=>c.id===id));
+  const b=$("#cmpbar"),n=st.cmp.length;
+  b.classList.toggle("on",n>0);
+  b.innerHTML=n?`<span><b>${n}</b> selecionado${n>1?"s":""} para comparar${n<2?" (escolha pelo menos 2)":""}</span><button class="primary" id="cmpGo" ${n<2?"disabled":""}>Comparar</button><button id="cmpClear">Limpar seleção</button>`:"";
+  if(n<2){st.open=false;$("#cmpPainel").classList.remove("on")}
+  if(n){
+    $("#cmpGo").onclick=()=>comparar(true);
+    $("#cmpClear").onclick=()=>{st.cmp=[];st.open=false;$("#cmpPainel").classList.remove("on");draw()};
+  }
+}
+function comparar(rolar){
+  const L=st.cmp.map(id=>C.find(c=>c.id===id)).filter(Boolean);
+  if(L.length<2)return;
+  st.open=true;
+  const maior=Math.max(...L.map(c=>c.s));
+  const vagas=[...new Set(L.map(c=>c.v))];
+  const lis=x=>x.length?`<ul>${x.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:`<p class="em">Nada apontado.</p>`;
+  const aviso=vagas.length>1?`<p class="aviso">Atenção: esses candidatos foram avaliados em vagas diferentes (${vagas.map(esc).join(", ")}). As notas não são comparáveis entre si.</p>`:"";
+  $("#cmpPainel").innerHTML=`<div class="cmphead"><h2>Comparando ${L.length} candidatos</h2><button id="cmpClose">Fechar</button></div>${aviso}<div class="cols" style="grid-template-columns:repeat(${L.length},minmax(0,1fr))">${L.map(c=>`<article class="col${c.s===maior?" best":""}"><h3>${esc(c.n)}</h3><span class="em">${esc(c.e)}</span>${c.s===maior?'<br><span class="verdict" style="color:var(--ok)">Maior nota</span>':""}<div class="big" style="color:${cor(c.s)}">${c.s}<small>/100</small></div><span class="verdict" style="color:${cor(c.s)}">${veredito(c.s)}</span><h4>Pontos fortes</h4>${lis(c.pf)}<h4>Lacunas</h4>${lis(c.lc)}<h4>Justificativa</h4><p>${esc(c.j)}</p></article>`).join("")}</div>`;
+  $("#cmpPainel").classList.add("on");
+  $("#cmpClose").onclick=()=>{st.open=false;$("#cmpPainel").classList.remove("on")};
+  if(rolar){
+    $("#cmpPainel").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
+    const o=[...L].sort((a,b)=>b.s-a.s),d=o[0].s-o[1].s;
+    fala(d===0?`Empate: ${o[0].n} e ${o[1].n} têm a mesma nota.`:`${o[0].n} lidera, com ${d} ponto${d>1?"s":""} a mais que ${o[1].n}.`);
+    setExp(d>=10?"happy":"thinking");
+  }
+}
+
+/* os olhos da coruja seguem o mouse */
+addEventListener("pointermove",e=>{
+  const r=$("#mascote").getBoundingClientRect();
+  const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+  const d=Math.hypot(dx,dy)||1,k=Math.min(5,d/40);
+  document.querySelectorAll(".pup").forEach(p=>p.style.transform=`translate(${dx/d*k}px,${dy/d*k}px)`);
+});
+
+function draw(){
+  const v=VAGAS.find(x=>x.id===st.vaga);
+  $("#vagaDesc").textContent=v?v.d:"Envie um currículo para começar.";
+  const all=C.filter(c=>st.vaga==="__todas"||c.v===st.vaga).sort((a,b)=>b.s-a.s);
+  const lista=all.filter(c=>(c.n+c.e).toLowerCase().includes(st.q)&&(st.bin===null||Math.min(4,Math.floor(c.s/20))===st.bin));
+  const media=all.length?Math.round(all.reduce((t,c)=>t+c.s,0)/all.length):0;
+  const bons=all.filter(c=>c.s>=70).length;
+  $("#stats").innerHTML=`<div class="stat"><b>${all.length}</b><span>currículos analisados</span></div><div class="stat"><b>${media}</b><span>nota média</span></div><div class="stat"><b>${bons}</b><span>com nota 70 ou mais</span></div>`;
+  const cont=[0,0,0,0,0];all.forEach(c=>cont[Math.min(4,Math.floor(c.s/20))]++);
+  const max=Math.max(1,...cont);
+  $("#bars").innerHTML=cont.map((n,i)=>`<button class="bin" data-i="${i}" aria-pressed="${st.bin===i}" aria-label="Notas de ${i*20} a ${i*20+19}: ${n} candidatos"><small>${n}</small><i style="height:${Math.max(4,n/max*80)}px"></i><small>${i*20}–${i===4?100:i*20+19}</small></button>`).join("");
+  document.querySelectorAll(".bin").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;st.bin=st.bin===i?null:i;draw()});
+  $("#lista").innerHTML=lista.length?lista.map((c,i)=>`<li class="item"><label class="cmp"><input type="checkbox" data-cid="${c.id}" aria-label="Comparar ${esc(c.n)}" ${st.cmp.includes(c.id)?"checked":""}></label><button class="row" data-id="${c.id}" ${st.sel===c.id?'aria-current="true"':''}><span class="pos">${i+1}</span><span><span class="nm">${esc(c.n)}</span><span class="em">${esc(c.e)}${st.vaga==="__todas"?" · "+esc(c.v):""}</span><div class="track"><i style="width:${c.s}%;background:${cor(c.s)}"></i></div></span><span class="sc">${c.s}</span></button></li>`).join(""):`<li class="empty">${all.length?"Nenhum candidato com esses filtros. Limpe os filtros para ver todos.":"Nenhum currículo analisado ainda. Use o botão Avaliar novo currículo."}</li>`;
+  document.querySelectorAll(".row").forEach(r=>r.onclick=()=>{st.sel=+r.dataset.id;draw()});
+  document.querySelectorAll("[data-cid]").forEach(x=>x.onchange=()=>alternar(+x.dataset.cid,x));
+  barra();
+  if(st.sel===null&&lista.length)st.sel=lista[0].id;
+  detalhe(C.find(c=>c.id===st.sel));
+}
+function detalhe(c){
+  const a=$("#det");
+  if(!c){a.innerHTML=`<p class="empty">Escolha um candidato na lista para ver a análise.</p>`;fala("Oi! Envie um currículo e eu avalio.");setExp("");return}
+  fala(comentario(c.s,c.n));setExp(expNota(c.s));
+  const R=42,L=2*Math.PI*R;
+  a.innerHTML=`<div class="top"><svg class="ring" viewBox="0 0 100 100" role="img" aria-label="Nota ${c.s} de 100"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--soft)" stroke-width="9"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="${cor(c.s)}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${L*c.s/100} ${L}" transform="rotate(-90 50 50)"/><text x="50" y="59" text-anchor="middle">${c.s}</text></svg><div><h2>${esc(c.n)}</h2><span class="em">${esc(c.e)}</span><br><span class="verdict" style="color:${cor(c.s)}">${veredito(c.s)}</span></div></div>
+  <h3>Pontos fortes</h3><ul>${c.pf.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+  <h3>Lacunas</h3><ul>${c.lc.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+  <h3>Justificativa</h3><p style="margin:0">${esc(c.j)}</p>`;
+}
+async function carregar(){
+  $("#erro").textContent="";
+  try{
+    const r=await fetch("/api/candidatos");if(!r.ok)throw new Error();
+    const L=await r.json();
+    C=L.map(a=>({id:a.id,v:a.vaga,n:a.nome,e:a.email||"sem e-mail",s:a.nota,pf:a.pontos_fortes,lc:a.lacunas,j:a.justificativa}));
+    const m=new Map();L.forEach(a=>{if(!m.has(a.vaga))m.set(a.vaga,a.vaga_texto)});
+    VAGAS=[{id:"__todas",nome:"Todas as vagas",d:"Candidatos de todas as vagas juntos."},...[...m].map(([id,t])=>({id,nome:id,d:t.length>140?t.slice(0,140)+"…":t}))];
+    if(!VAGAS.some(v=>v.id===st.vaga))st.vaga="__todas";
+  }catch(e){$("#erro").textContent="Não consegui falar com a API. Confirme se o servidor está rodando.";fala("Não consegui falar com o servidor.")}
+  $("#vaga").innerHTML=VAGAS.map(v=>`<option value="${esc(v.id)}">${esc(v.nome)}</option>`).join("");
+  if(st.vaga)$("#vaga").value=st.vaga;
+  draw();
+}
+$("#fm").onsubmit=async e=>{
+  e.preventDefault();
+  const b=$("#env"),s=$("#msg"),m=$("#mascote");b.disabled=true;s.textContent="Analisando… pode levar alguns segundos.";
+  m.classList.add("busy");fala("Lendo o currículo…");setExp("thinking");
+  try{
+    const r=await fetch("/api/analisar",{method:"POST",body:new FormData(e.target)});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.detail||"Erro ao analisar.");
+    s.textContent="Pronto! "+d.nome+" tirou "+d.nota+".";
+    st.vaga="__todas";st.sel=d.id;st.bin=null;st.q="";$("#q").value="";
+    e.target.reset();await carregar();
+  }catch(err){s.textContent=err.message;fala("Algo deu errado. Veja a mensagem no formulário.");setExp("worried")}
+  m.classList.remove("busy");b.disabled=false;
+};
+carregar();
+</script>
+</body>
+</html>

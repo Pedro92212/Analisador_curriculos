@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meu currículo serve para essa vaga?</title>
+<meta name="claude:search" content="Página para quem procura emprego: envie seu currículo em PDF e cole a descrição de uma vaga para ver se está apto, o que falta e como melhorar o texto. Uma coruja treinadora comenta o resultado. Visual em roxo elétrico e verde esmeralda. Parecido com um verificador de currículo para vagas.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{--bg:#f5f3ff;--surface:#fff;--ink:#1e1b4b;--mute:#6b6490;--line:#e4defa;--ok:#059669;--mid:#b87408;--low:#c4493b;--soft:#ede9fe;--brand:#7C3AED;--shadow:0 10px 30px -12px rgba(76,29,149,.35)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f0a1f;--surface:#1e1433;--ink:#f5f3ff;--mute:#a99ccf;--line:#2e2250;--ok:#10B981;--mid:#e8a93a;--low:#ee7b6c;--soft:#2a1d4a;--brand:#8B5CF6;--shadow:0 10px 30px -12px rgba(0,0,0,.7);color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.15}
+.wrap{max-width:980px;margin:0 auto;padding:20px 20px 48px}
+.hero{display:flex;flex-wrap:wrap;gap:18px 22px;align-items:center;padding:22px 26px;margin-bottom:22px;border-radius:20px;color:#fff;background:linear-gradient(120deg,#4C1D95 0%,#7C3AED 58%,#059669 135%);box-shadow:var(--shadow)}
+.badge{width:104px;height:104px;flex:none;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.28);display:grid;place-items:center}
+.mascot{width:86px;height:86px;animation:float 4s ease-in-out infinite}
+.mascot.busy{animation:hop .55s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-4px)}}
+@keyframes hop{50%{transform:translateY(-9px)}}
+.lid{transform-box:fill-box;transform-origin:center top;transform:scaleY(0);animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96.5%{transform:scaleY(1.06)}}
+.pup{transition:transform .08s linear}
+.brow{fill:none;stroke:#3b0f8c;stroke-width:3.5;stroke-linecap:round;opacity:0;transition:opacity .2s}
+.blush,.drop{opacity:0;transition:opacity .2s}
+.blush{fill:#F9A8D4}.drop{fill:#7DD3FC}
+.mascot.happy .brow-h,.mascot.happy .blush{opacity:1}
+.mascot.thinking .brow-t{opacity:1}
+.mascot.thinking .pup{transform:translate(4px,-5px)!important}
+.mascot.worried .brow-w,.mascot.worried .drop{opacity:1}
+.hero-txt{flex:1;min-width:240px}
+h1{font-size:clamp(1.6rem,4vw,2.2rem)}
+.sub{color:rgba(255,255,255,.85);margin:4px 0 10px}
+.fala{display:inline-block;max-width:100%;margin:0;background:#fff;color:#2e1065;font-weight:600;font-size:.95rem;padding:7px 14px;border-radius:14px 14px 14px 4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow);margin-bottom:20px}
+label{display:block;font-weight:600;margin:12px 0 4px}label:first-child{margin-top:0}
+input,textarea,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:42px;width:100%}
+textarea{min-height:130px;resize:vertical}
+button{cursor:pointer;font-weight:600;width:auto}
+button.primary{background:var(--brand);border-color:var(--brand);color:#fff;margin-top:14px}
+button.primary:hover{filter:brightness(1.1)}
+button.primary:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+#msg{margin-left:10px;font-weight:600}
+.ok{color:var(--ok)}.err{color:var(--low)}
+label.aceite{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:14px;font-size:.95rem}
+label.aceite input{width:20px;height:20px;min-height:0;padding:0;margin:3px 0 0;flex:none;accent-color:var(--brand)}
+label.aceite a{color:var(--brand)}
+.priv{color:var(--mute);font-size:.88rem;margin:12px 0 0}
+.top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.ring{width:110px;height:110px;flex:none}
+.ring text{font:700 28px "Bricolage Grotesque",sans-serif;fill:var(--ink)}
+.top p{margin:0;flex:1;min-width:220px;font-size:1.05rem}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.card h2{font-size:1.15rem;margin-bottom:10px}
+.card h2.g{color:var(--ok)}.card h2.p{color:var(--brand)}
+.card ul{margin:0;padding-left:20px}.card li{margin-bottom:8px}
+.how{display:block;color:var(--mute);font-size:.92rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--soft);border:1px solid var(--brand);color:var(--ink);padding:3px 12px;border-radius:99px;font-weight:600;font-size:.92rem}
+.sug{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--bg)}
+.sug small{display:block;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;font-size:.72rem}
+.sug .antes{margin:2px 0 10px;color:var(--mute)}
+.sug .depois{margin:2px 0 0;border-left:4px solid var(--ok);padding-left:10px}
+.perg{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--bg)}
+.perg b{display:block}
+.perg .dica{margin:6px 0 0;color:var(--mute);font-size:.92rem}
+.evo{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.evo .de-para{font:700 2.2rem/1 "Bricolage Grotesque",sans-serif}
+.evo .delta{font-weight:700;font-size:1.2rem}
+.card p.nota-evo{margin:6px 0 0}
+.hist-linha{color:var(--mute);font-size:.9rem;margin:10px 0 0}
+button.link{background:none;border:0;color:var(--mute);text-decoration:underline;padding:0;min-height:0;font-weight:400;margin-top:10px}
+#relatorio{display:none}
+@media print{
+.wrap{display:none!important}
+body{background:#fff!important;color:#111!important}
+#relatorio{display:block;font:14px/1.45 "Source Sans 3",Arial,sans-serif;color:#111}
+#relatorio h1{font-size:22px;margin:0 0 4px;color:#4C1D95}
+#relatorio h2{font-size:16px;margin:18px 0 6px;color:#4C1D95;border-bottom:2px solid #7C3AED;padding-bottom:3px}
+#relatorio p{margin:0 0 6px}
+#relatorio ul{margin:0;padding-left:18px}
+#relatorio li{margin-bottom:4px}
+#relatorio .nota{font-size:30px;font-weight:700}
+#relatorio .caixa{break-inside:avoid;border:1px solid #ddd;border-radius:6px;padding:8px 10px;margin-bottom:8px}
+#relatorio small{color:#666;font-weight:700;text-transform:uppercase;font-size:10px}
+#relatorio .kw{display:inline-block;border:1px solid #7C3AED;border-radius:99px;padding:1px 9px;margin:0 4px 4px 0;font-size:12px}
+#relatorio .rodape{margin-top:20px;color:#666;font-size:12px}
+}
+.aviso{color:var(--mute);font-size:.9rem;text-align:center;margin:0}
+.empty{color:var(--mute);margin:0}
+@media (prefers-reduced-motion:reduce){.mascot,.mascot.busy,.lid{animation:none}.pup,.brow,.blush,.drop{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="badge">
+    <svg class="mascot" id="mascote" viewBox="0 0 120 120" role="img" aria-label="Coruja treinadora">
+      <defs><linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C4B5FD"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs>
+      <path d="M24 34 L34 10 L54 28 Z" fill="#7C3AED"/><path d="M96 34 L86 10 L66 28 Z" fill="#7C3AED"/>
+      <path d="M20 66 Q8 94 34 108 Q28 88 34 70 Z" fill="#6D28D9"/><path d="M100 66 Q112 94 86 108 Q92 88 86 70 Z" fill="#6D28D9"/>
+      <ellipse cx="60" cy="68" rx="40" ry="44" fill="url(#gc)"/>
+      <ellipse cx="60" cy="87" rx="23" ry="22" fill="#6EE7B7"/>
+      <path d="M50 80 q5 5 10 0 M60 80 q5 5 10 0 M45 91 q5 5 10 0 M55 91 q5 5 10 0 M65 91 q5 5 10 0" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="42" cy="54" r="16" fill="#fff"/><circle cx="78" cy="54" r="16" fill="#fff"/>
+      <g class="pup"><circle cx="42" cy="54" r="8" fill="#1e1b4b"/><circle cx="39" cy="51" r="2.6" fill="#fff"/></g>
+      <g class="pup"><circle cx="78" cy="54" r="8" fill="#1e1b4b"/><circle cx="75" cy="51" r="2.6" fill="#fff"/></g>
+      <ellipse class="lid" cx="42" cy="54" rx="16.5" ry="16.5" fill="#A78BFA"/><ellipse class="lid" cx="78" cy="54" rx="16.5" ry="16.5" fill="#A78BFA"/>
+      <path d="M53 66 L67 66 L60 79 Z" fill="#10B981"/>
+      <ellipse class="blush" cx="27" cy="72" rx="7" ry="4.5"/><ellipse class="blush" cx="93" cy="72" rx="7" ry="4.5"/>
+      <path class="brow brow-h" d="M28 34 Q42 24 56 34 M64 34 Q78 24 92 34"/>
+      <path class="brow brow-t" d="M28 38 L56 38 M64 31 Q78 22 92 31"/>
+      <path class="brow brow-w" d="M26 41 L56 31 M94 41 L64 31"/>
+      <path class="drop" d="M104 22 Q110 32 104 36 Q98 32 104 22 Z"/>
+    </svg>
+  </div>
+  <div class="hero-txt">
+    <h1>Meu currículo serve para essa vaga?</h1>
+    <p class="sub">Envie seu currículo e a vaga que você quer. Eu mostro o que falta e como melhorar.</p>
+    <p class="fala" id="fala" role="status">Oi! Vamos ver se você está pronto para essa vaga?</p>
+  </div>
+</header>
+
+<form class="card" id="fm">
+  <label for="vx">Descrição da vaga</label>
+  <textarea id="vx" name="vaga_texto" required placeholder="Cole aqui o anúncio da vaga: requisitos, atividades, diferenciais..."></textarea>
+  <label for="pdf">Seu currículo em PDF</label>
+  <input id="pdf" name="arquivo" type="file" accept="application/pdf" required>
+  <button class="primary" id="env">Analisar meu currículo</button><span id="msg" role="status"></span>
+  <label class="aceite"><input type="checkbox" name="aceite" required> <span>Li e concordo com a <a href="/privacidade" target="_blank" rel="noopener">política de privacidade</a>. Entendo que o texto do meu currículo será enviado à IA do Google para a análise.</span></label>
+  <p class="priv">Este site é uma demonstração. A IA usada está no nível gratuito do Google, em que o conteúdo enviado pode ser usado para melhorar os produtos do Google. Se preferir, troque nome, e-mail e telefone por dados fictícios antes de enviar.</p>
+</form>
+
+<section id="res" hidden></section>
+</div>
+
+<div id="relatorio" aria-hidden="true"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const cor=s=>s>=70?"var(--ok)":s>=50?"var(--mid)":"var(--low)";
+const fala=t=>{$("#fala").textContent=t};
+function setExp(x){const m=$("#mascote");m.classList.remove("happy","thinking","worried");if(x)m.classList.add(x)}
+const lis=a=>a&&a.length?`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<p class="empty">Nada por aqui.</p>`;
+
+addEventListener("pointermove",e=>{
+  const r=$("#mascote").getBoundingClientRect();
+  const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+  const d=Math.hypot(dx,dy)||1,k=Math.min(5,d/40);
+  document.querySelectorAll(".pup").forEach(p=>p.style.transform=`translate(${dx/d*k}px,${dy/d*k}px)`);
+});
+
+/* histórico "antes e depois": fica só neste navegador (localStorage), nada vai para o servidor */
+const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
+function chave(v){let h=5381;const t=norm(v);for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return "hist:"+h}
+function lerHist(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}}
+function registrar(vaga,n,r){
+  const k=chave(vaga),h=lerHist(k),ant=h[h.length-1]||null;
+  const atual={t:Date.now(),n,ok:(r.requisitos_atendidos||[]).length,falta:(r.requisitos_faltando||[]).length,kw:r.palavras_chave_faltando||[]};
+  h.push(atual);
+  const h10=h.slice(-10);
+  try{localStorage.setItem(k,JSON.stringify(h10))}catch(e){}
+  return{k,h:h10,ant,atual};
+}
+function apagarHist(k){
+  try{localStorage.removeItem(k)}catch(e){}
+  $("#cardEvo").innerHTML=`<h2 class="p">Sua evolução</h2><p class="empty">Histórico desta vaga apagado deste navegador.</p>`;
+  fala("Apaguei o histórico dessa vaga deste navegador.");
+}
+function cardEvolucao(ev){
+  if(!ev.ant)return `<div class="card" id="cardEvo"><h2 class="p">Sua evolução</h2><p class="empty">Salvei esta análise só neste navegador. Ajuste o currículo e envie de novo com a mesma vaga para ver o que melhorou.</p></div>`;
+  const d=ev.atual.n-ev.ant.n;
+  const sinal=d>0?"+"+d:String(d);
+  const c=d>0?"var(--ok)":d<0?"var(--low)":"var(--mute)";
+  const aindaFaltam=new Set(ev.atual.kw.map(norm));
+  const incluiu=ev.ant.kw.filter(x=>!aindaFaltam.has(norm(x)));
+  const chips=a=>`<div class="chips">${a.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`;
+  return `<div class="card" id="cardEvo"><h2 class="p">Sua evolução</h2>
+    <div class="evo"><span class="de-para">${ev.ant.n} → ${ev.atual.n}</span><span class="delta" style="color:${c}">${sinal} ponto${Math.abs(d)===1?"":"s"}</span></div>
+    <p class="nota-evo">Requisitos atendidos: ${ev.ant.ok} → ${ev.atual.ok}. Requisitos que faltam: ${ev.ant.falta} → ${ev.atual.falta}.</p>
+    ${incluiu.length?`<p class="nota-evo">Palavras-chave que você passou a incluir:</p>${chips(incluiu)}`:""}
+    <p class="hist-linha">Suas notas para essa vaga: ${ev.h.map(x=>x.n).join(" → ")}</p>
+    <p class="hist-linha">A IA pode variar alguns pontos de uma análise para outra, mesmo sem mudar o currículo. Olhe a tendência, e não só um número.</p>
+    <button class="link" type="button" onclick="apagarHist('${ev.k}')">Apagar o histórico desta vaga neste navegador</button></div>`;
+}
+
+/* baixar em PDF: monta um relatório limpo e abre a impressão do navegador (nada fica guardado) */
+let ULT=null;
+function salvarPdf(){
+  if(!ULT)return;
+  const{r,n,ev,vaga}=ULT;
+  const lis=a=>a&&a.length?`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`:"<p>Nada por aqui.</p>";
+  const corN=n>=70?"#059669":n>=50?"#b87408":"#c4493b";
+  const v=String(vaga||"").trim();
+  const kw=r.palavras_chave_faltando||[];
+  $("#relatorio").innerHTML=`<h1>Plano de melhoria do currículo</h1>
+  <p>Gerado em ${new Date().toLocaleDateString("pt-BR")}</p>
+  <p><small>Vaga</small><br>${esc(v.slice(0,200))}${v.length>200?"…":""}</p>
+  <p class="nota" style="color:${corN}">${n}<span style="font-size:14px;color:#666;font-weight:400"> / 100 de compatibilidade</span></p>
+  <p>${esc(r.resumo)}</p>
+  ${ev&&ev.ant?`<p>Suas notas para esta vaga: ${ev.h.map(x=>x.n).join(" → ")}</p>`:""}
+  <h2>O que você já tem</h2>${lis((r.requisitos_atendidos||[]).map(esc))}
+  <h2>O que falta</h2>${lis((r.requisitos_faltando||[]).map(x=>`<b>${esc(x.requisito)}</b><br>${esc(x.como_resolver)}`))}
+  <h2>Palavras-chave da vaga que faltam</h2>${kw.length?kw.map(x=>`<span class="kw">${esc(x)}</span>`).join(""):"<p>Nenhuma.</p>"}
+  <h2>Sugestões para reescrever</h2>${(r.sugestoes_curriculo||[]).length?r.sugestoes_curriculo.map(x=>`<div class="caixa"><small>Antes</small><p>${esc(x.trecho)}</p><small>Depois</small><p>${esc(x.sugestao)}</p></div>`).join(""):"<p>Sem sugestões desta vez.</p>"}
+  <h2>Perguntas que podem aparecer na entrevista</h2>${(r.perguntas_entrevista||[]).length?r.perguntas_entrevista.map(x=>`<div class="caixa"><b>${esc(x.pergunta)}</b><p>Como responder: ${esc(x.dica)}</p></div>`).join(""):"<p>Sem perguntas desta vez.</p>"}
+  <p class="rodape">Estimativa feita por IA, que pode errar. Aplique só o que for verdadeiro sobre você.</p>`;
+  fala("Abrindo a impressão. Escolha “Salvar como PDF” como destino.");setExp("happy");
+  setTimeout(()=>window.print(),80);
+}
+addEventListener("afterprint",()=>{$("#relatorio").innerHTML=""});
+
+function mostrar(r,vagaTxt){
+  const n=Math.max(0,Math.min(100,Math.round(+r.nota||0)));
+  const ev=registrar(vagaTxt,n,r);
+  ULT={r,n,ev,vaga:vagaTxt};
+  const R=42,L=2*Math.PI*R;
+  $("#res").innerHTML=`
+  <div class="card top"><svg class="ring" viewBox="0 0 100 100" role="img" aria-label="Compatibilidade ${n} de 100"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--soft)" stroke-width="9"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="${cor(n)}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${L*n/100} ${L}" transform="rotate(-90 50 50)"/><text x="50" y="59" text-anchor="middle">${n}</text></svg><p>${esc(r.resumo)}</p></div>
+  <p style="margin:0 0 6px"><button class="primary" type="button" id="baixarPdf">Baixar em PDF</button></p>
+  ${cardEvolucao(ev)}
+  <div class="cols">
+    <div class="card"><h2 class="g">O que você já tem</h2>${lis((r.requisitos_atendidos||[]).map(esc))}</div>
+    <div class="card"><h2 class="p">O que falta</h2>${lis((r.requisitos_faltando||[]).map(x=>`<b>${esc(x.requisito)}</b><span class="how">${esc(x.como_resolver)}</span>`))}</div>
+  </div>
+  <div class="card"><h2 class="p">Palavras-chave da vaga que não aparecem no seu currículo</h2>${(r.palavras_chave_faltando||[]).length?`<div class="chips">${r.palavras_chave_faltando.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`:`<p class="empty">Nenhuma. Seu texto já usa os termos principais.</p>`}</div>
+  <div class="card"><h2 class="g">Sugestões para reescrever</h2>${(r.sugestoes_curriculo||[]).length?r.sugestoes_curriculo.map(x=>`<div class="sug"><small>Antes</small><p class="antes">${esc(x.trecho)}</p><small>Depois</small><p class="depois">${esc(x.sugestao)}</p></div>`).join(""):`<p class="empty">Sem sugestões de reescrita desta vez.</p>`}</div>
+  <div class="card"><h2 class="p">Perguntas que podem aparecer na entrevista</h2>${(r.perguntas_entrevista||[]).length?r.perguntas_entrevista.map(x=>`<div class="perg"><b>${esc(x.pergunta)}</b><p class="dica">Como responder: ${esc(x.dica)}</p></div>`).join(""):`<p class="empty">Sem perguntas desta vez.</p>`}</div>
+  <p class="aviso">A nota é uma estimativa da IA e ela pode errar. Use como guia e confira se as sugestões são verdadeiras para você antes de aplicar.</p>`;
+  $("#res").hidden=false;
+  $("#baixarPdf").onclick=salvarPdf;
+  $("#res").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+  if(n>=70){fala("Você está bem alinhado com a vaga! Veja só os pontos finos.");setExp("happy")}
+  else if(n>=50){fala("Você está no caminho. Veja o que falta e ajuste o texto.");setExp("thinking")}
+  else{fala("Ainda falta bastante, mas dá para melhorar. Comece pelo plano abaixo.");setExp("worried")}
+  if(ev.ant){
+    const d=n-ev.ant.n;
+    if(d>0){fala(`Sua nota subiu ${d} ponto${d>1?"s":""}! Veja o que ainda falta.`);setExp("happy")}
+    else if(d<0){fala(`A nota caiu ${-d} ponto${d<-1?"s":""}. Veja o que mudou.`);setExp("worried")}
+    else{fala("A nota ficou igual. Tente aplicar as sugestões e envie de novo.");setExp("thinking")}
+  }
+}
+
+$("#fm").onsubmit=async e=>{
+  e.preventDefault();
+  const b=$("#env"),s=$("#msg"),m=$("#mascote");
+  b.disabled=true;s.className="";s.textContent="Analisando… pode levar alguns segundos.";
+  m.classList.add("busy");fala("Lendo seu currículo…");setExp("thinking");
+  try{
+    const fd=new FormData(e.target);
+    const r=await fetch("/api/orientar",{method:"POST",body:fd});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.detail||"Erro ao analisar.");
+    s.textContent="";mostrar(d,fd.get("vaga_texto"));
+  }catch(err){s.className="err";s.textContent=err.message;fala("Algo deu errado. Veja a mensagem ao lado do botão.");setExp("worried")}
+  m.classList.remove("busy");b.disabled=false;
+};
+</script>
+</body>
+</html>
