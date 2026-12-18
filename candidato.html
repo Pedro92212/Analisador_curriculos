@@ -110,6 +110,11 @@ body{background:#fff!important;color:#111!important}
 .aviso{color:var(--mute);font-size:.9rem;text-align:center;margin:0}
 .empty{color:var(--mute);margin:0}
 @media (prefers-reduced-motion:reduce){.mascot,.mascot.busy,.lid{animation:none}.pup,.brow,.blush,.drop{transition:none}}
+@page{size:A4;margin:0}
+.pg{width:100%;border-collapse:collapse}
+.pg td{padding:0}
+.esp{height:15mm}
+@media print{#relatorio,#cvprint{padding:0 16mm}}
 </style>
 </head>
 <body>
@@ -227,9 +232,11 @@ function salvarPdf(){
   <h2>Sugestões para reescrever</h2>${(r.sugestoes_curriculo||[]).length?r.sugestoes_curriculo.map(x=>`<div class="caixa"><small>Antes</small><p>${esc(x.trecho)}</p><small>Depois</small><p>${esc(x.sugestao)}</p></div>`).join(""):"<p>Sem sugestões desta vez.</p>"}
   <h2>Perguntas que podem aparecer na entrevista</h2>${(r.perguntas_entrevista||[]).length?r.perguntas_entrevista.map(x=>`<div class="caixa"><b>${esc(x.pergunta)}</b><p>Como responder: ${esc(x.dica)}</p></div>`).join(""):"<p>Sem perguntas desta vez.</p>"}
   <p class="rodape">Estimativa feita por IA, que pode errar. Aplique só o que for verdadeiro sobre você.</p>`;
+  $("#relatorio").innerHTML=paginar($("#relatorio").innerHTML);
   fala("Abrindo a impressão. Escolha “Salvar como PDF” como destino.");setExp("happy");
   setTimeout(()=>window.print(),80);
 }
+const paginar=h=>`<table class="pg"><thead><tr><td><div class="esp"></div></td></tr></thead><tbody><tr><td>${h}</td></tr></tbody><tfoot><tr><td><div class="esp"></div></td></tr></tfoot></table>`;
 const TITULO=document.title;
 let CVATUAL=null;
 const cvEsc=(s,marcar)=>{const t=esc(s);return marcar?t.replace(/\[[^\]]*\]/g,x=>`<mark>${x}</mark>`):t};
@@ -280,6 +287,7 @@ async function gerarCv(){
 function baixarCv(){
   if(!CVATUAL)return;
   $("#cvprint").innerHTML=`<div class="cv">${cvHtml(CVATUAL,false)}</div>`;
+  $("#cvprint").innerHTML=paginar($("#cvprint").innerHTML);
   document.title="Curriculo - "+(CVATUAL.nome||"melhorado");
   fala("Abrindo a impressão. Escolha “Salvar como PDF” e desmarque “Cabeçalhos e rodapés”.");
   setTimeout(()=>window.print(),80);
