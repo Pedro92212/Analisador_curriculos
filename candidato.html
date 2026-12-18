@@ -89,6 +89,24 @@ body{background:#fff!important;color:#111!important}
 #relatorio .kw{display:inline-block;border:1px solid #7C3AED;border-radius:99px;padding:1px 9px;margin:0 4px 4px 0;font-size:12px}
 #relatorio .rodape{margin-top:20px;color:#666;font-size:12px}
 }
+.papel{background:#fff;color:#111;border-radius:10px;padding:26px 30px;margin-top:14px;border:1px solid var(--line);box-shadow:var(--shadow);overflow-wrap:anywhere}
+.cv{font:13px/1.45 Arial,Helvetica,sans-serif;color:#111}
+.cv h1{font:700 22px Arial,Helvetica,sans-serif;margin:0 0 2px;color:#111}
+.cv .contato{margin:0 0 8px;color:#444}
+.cv h2{font:700 12px Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #999;margin:14px 0 6px;padding-bottom:2px;color:#111}
+.cv p{margin:0 0 4px}
+.cv ul{margin:2px 0 6px;padding-left:18px}
+.cv li{margin-bottom:2px}
+.cv .item{margin-bottom:8px;break-inside:avoid}
+.cv .per{float:right;color:#444}
+.cv mark{background:#fde68a;color:#111;padding:0 2px;border-radius:3px}
+.cvavisos{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft);border-left:4px solid var(--mid)}
+.cvavisos b{display:block;margin-bottom:4px}
+.cvavisos ul{margin:0;padding-left:20px}
+#cvprint{display:none}
+#msgCv{margin-left:10px;font-weight:600}
+.rowbtn{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media print{#cvprint{display:block}.cv mark{background:none}}
 .aviso{color:var(--mute);font-size:.9rem;text-align:center;margin:0}
 .empty{color:var(--mute);margin:0}
 @media (prefers-reduced-motion:reduce){.mascot,.mascot.busy,.lid{animation:none}.pup,.brow,.blush,.drop{transition:none}}
@@ -138,6 +156,7 @@ body{background:#fff!important;color:#111!important}
 </div>
 
 <div id="relatorio" aria-hidden="true"></div>
+<div id="cvprint" aria-hidden="true"></div>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
@@ -211,12 +230,67 @@ function salvarPdf(){
   fala("Abrindo a impressão. Escolha “Salvar como PDF” como destino.");setExp("happy");
   setTimeout(()=>window.print(),80);
 }
-addEventListener("afterprint",()=>{$("#relatorio").innerHTML=""});
+const TITULO=document.title;
+let CVATUAL=null;
+const cvEsc=(s,marcar)=>{const t=esc(s);return marcar?t.replace(/\[[^\]]*\]/g,x=>`<mark>${x}</mark>`):t};
+function cvHtml(c,marcar){
+  const E=s=>cvEsc(s,marcar),L=a=>Array.isArray(a)?a:[];
+  const sec=(t,corpo)=>corpo?`<h2>${t}</h2>${corpo}`:"";
+  const lista=a=>L(a).length?`<ul>${L(a).map(x=>`<li>${E(x)}</li>`).join("")}</ul>`:"";
+  const linha=a=>L(a).length?`<p>${L(a).map(E).join(" · ")}</p>`:"";
+  const exp=L(c.experiencias).map(x=>`<div class="item"><p><b>${E(x.cargo)}</b>${x.empresa?" — "+E(x.empresa):""}${x.periodo?`<span class="per">${E(x.periodo)}</span>`:""}</p>${lista(x.atividades)}</div>`).join("");
+  const form=L(c.formacao).map(x=>`<div class="item"><p><b>${E(x.curso)}</b>${x.instituicao?" — "+E(x.instituicao):""}${x.periodo?`<span class="per">${E(x.periodo)}</span>`:""}</p></div>`).join("");
+  return `<h1>${E(c.nome)}</h1><p class="contato">${L(c.contato).map(E).join(" · ")}</p>`
+    +sec("Resumo",c.resumo?`<p>${E(c.resumo)}</p>`:"")
+    +sec("Experiência profissional",exp)
+    +sec("Formação",form)
+    +sec("Cursos",lista(c.cursos))
+    +sec("Habilidades",linha(c.habilidades))
+    +sec("Idiomas",linha(c.idiomas));
+}
+function mostrarCv(c){
+  CVATUAL=c;
+  const av=Array.isArray(c.avisos)?c.avisos:[];
+  $("#cvArea").hidden=false;
+  $("#cvAvisos").innerHTML=av.length?`<b>O que eu fiz e o que preciso de você</b><ul>${av.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
+  $("#cvAvisos").hidden=!av.length;
+  $("#cvPreview").innerHTML=`<div class="cv">${cvHtml(c,true)}</div>`;
+  $("#gerarCv").textContent="Aplicar mudança";
+}
+async function gerarCv(){
+  const s=$("#msgCv");
+  if(!ULT||!ULT.r.texto_curriculo){s.className="err";s.textContent="Não encontrei o texto do currículo. Faça a análise de novo.";return}
+  const b=$("#gerarCv"),m=$("#mascote"),fd=new FormData();
+  fd.append("vaga_texto",ULT.vaga);
+  fd.append("curriculo_texto",ULT.r.texto_curriculo);
+  fd.append("sugestoes",JSON.stringify({sugestoes_curriculo:ULT.r.sugestoes_curriculo||[],palavras_chave_faltando:ULT.r.palavras_chave_faltando||[]}));
+  fd.append("atual",CVATUAL?JSON.stringify(CVATUAL):"");
+  fd.append("pedido",$("#pedido").value.trim());
+  b.disabled=true;s.className="";s.textContent="Montando seu currículo… pode levar alguns segundos.";
+  m.classList.add("busy");fala("Montando seu currículo…");setExp("thinking");
+  try{
+    const r=await fetch("/api/reescrever",{method:"POST",body:fd});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.detail||"Erro ao montar o currículo.");
+    mostrarCv(d);s.textContent="";$("#pedido").value="";
+    fala("Pronto! Confira o currículo, leia os avisos e peça mudanças se quiser.");setExp("happy");
+  }catch(err){s.className="err";s.textContent=err.message;fala("Algo deu errado. Veja a mensagem ao lado do botão.");setExp("worried")}
+  m.classList.remove("busy");b.disabled=false;
+}
+function baixarCv(){
+  if(!CVATUAL)return;
+  $("#cvprint").innerHTML=`<div class="cv">${cvHtml(CVATUAL,false)}</div>`;
+  document.title="Curriculo - "+(CVATUAL.nome||"melhorado");
+  fala("Abrindo a impressão. Escolha “Salvar como PDF” e desmarque “Cabeçalhos e rodapés”.");
+  setTimeout(()=>window.print(),80);
+}
+addEventListener("afterprint",()=>{$("#relatorio").innerHTML="";$("#cvprint").innerHTML="";document.title=TITULO});
 
 function mostrar(r,vagaTxt){
   const n=Math.max(0,Math.min(100,Math.round(+r.nota||0)));
   const ev=registrar(vagaTxt,n,r);
   ULT={r,n,ev,vaga:vagaTxt};
+  CVATUAL=null;
   const R=42,L=2*Math.PI*R;
   $("#res").innerHTML=`
   <div class="card top"><svg class="ring" viewBox="0 0 100 100" role="img" aria-label="Compatibilidade ${n} de 100"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--soft)" stroke-width="9"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="${cor(n)}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${L*n/100} ${L}" transform="rotate(-90 50 50)"/><text x="50" y="59" text-anchor="middle">${n}</text></svg><p>${esc(r.resumo)}</p></div>
@@ -228,10 +302,18 @@ function mostrar(r,vagaTxt){
   </div>
   <div class="card"><h2 class="p">Palavras-chave da vaga que não aparecem no seu currículo</h2>${(r.palavras_chave_faltando||[]).length?`<div class="chips">${r.palavras_chave_faltando.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`:`<p class="empty">Nenhuma. Seu texto já usa os termos principais.</p>`}</div>
   <div class="card"><h2 class="g">Sugestões para reescrever</h2>${(r.sugestoes_curriculo||[]).length?r.sugestoes_curriculo.map(x=>`<div class="sug"><small>Antes</small><p class="antes">${esc(x.trecho)}</p><small>Depois</small><p class="depois">${esc(x.sugestao)}</p></div>`).join(""):`<p class="empty">Sem sugestões de reescrita desta vez.</p>`}</div>
+  <div class="card" id="cardReescrever"><h2 class="g">Quer que eu monte seu currículo melhorado?</h2>
+  <p class="empty">Eu aplico as sugestões usando só o que já está no seu currículo, sem inventar nada. Você pode pedir mudanças e eu refaço. Depois é só baixar em PDF.</p>
+  <label for="pedido">Quer mudar ou acrescentar algo? (opcional)</label>
+  <textarea id="pedido" maxlength="1000" placeholder="Ex.: coloque meu inglês como intermediário, destaque meus projetos, deixe o resumo mais curto..."></textarea>
+  <div class="rowbtn"><button class="primary" type="button" id="gerarCv">Gerar currículo melhorado</button><span id="msgCv" role="status"></span></div>
+  <div id="cvArea" hidden><div class="cvavisos" id="cvAvisos"></div><p class="hist-linha">O que estiver em amarelo, entre colchetes, precisa ser preenchido por você. Confira se tudo é verdadeiro antes de enviar.</p><div class="papel" id="cvPreview"></div><div class="rowbtn"><button class="primary" type="button" id="baixarCv">Baixar currículo em PDF</button></div></div></div>
   <div class="card"><h2 class="p">Perguntas que podem aparecer na entrevista</h2>${(r.perguntas_entrevista||[]).length?r.perguntas_entrevista.map(x=>`<div class="perg"><b>${esc(x.pergunta)}</b><p class="dica">Como responder: ${esc(x.dica)}</p></div>`).join(""):`<p class="empty">Sem perguntas desta vez.</p>`}</div>
   <p class="aviso">A nota é uma estimativa da IA e ela pode errar. Use como guia e confira se as sugestões são verdadeiras para você antes de aplicar.</p>`;
   $("#res").hidden=false;
   $("#baixarPdf").onclick=salvarPdf;
+  $("#gerarCv").onclick=gerarCv;
+  $("#baixarCv").onclick=baixarCv;
   $("#res").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
   if(n>=70){fala("Você está bem alinhado com a vaga! Veja só os pontos finos.");setExp("happy")}
   else if(n>=50){fala("Você está no caminho. Veja o que falta e ajuste o texto.");setExp("thinking")}

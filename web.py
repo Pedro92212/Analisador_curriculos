@@ -8,7 +8,7 @@ from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
 
 from extracao import extrair_texto
-from orientacao import orientar_candidato
+from orientacao import orientar_candidato, reescrever_curriculo
 
 # Versão pública: só a página do candidato. Nada é gravado em banco de dados
 # e o painel do recrutador NÃO é servido aqui.
@@ -19,6 +19,9 @@ MAX_PAGINAS = 8
 MAX_VAGA = 6000                # caracteres
 MAX_TEXTO = 20000              # caracteres do currículo enviados à IA
 POR_HORA = int(os.getenv("LIMITE_POR_HORA", "5"))
+POR_HORA_REESCRITA = int(os.getenv("LIMITE_REESCRITA_HORA", "10"))
+MAX_PEDIDO = 1000
+MAX_JSON = 30000
 POR_DIA_TOTAL = int(os.getenv("LIMITE_DIA_TOTAL", "100"))
 
 # controle de uso na memória (zera quando o servidor reinicia)
@@ -33,7 +36,9 @@ def ip_do_visitante(request: Request) -> str:
     return request.client.host if request.client else "desconhecido"
 
 
-def checar_limites(ip: str):
+def checar_limites(ip: str, grupo: str = "analise", limite: int = None):
+    if limite is None:
+        limite = POR_HORA
     agora = time.time()
     hoje = time.strftime("%Y-%m-%d")
     if contagem_dia["dia"] != hoje:
@@ -44,11 +49,12 @@ def checar_limites(ip: str):
     if len(visitas) > 5000:
         for chave in [k for k, v in visitas.items() if not v]:
             del visitas[chave]
-    fila = visitas[ip]
+    fila = visitas[(grupo, ip)]
     while fila and agora - fila[0] > 3600:
         fila.popleft()
-    if len(fila) >= POR_HORA:
-        raise HTTPException(429, f"Você já fez {POR_HORA} análises na última hora. Tente de novo mais tarde.")
+    if len(fila) >= limite:
+        tipo = "análises" if grupo == "analise" else "pedidos de reescrita"
+        raise HTTPException(429, f"Você já fez {limite} {tipo} na última hora. Tente de novo mais tarde.")
     fila.append(agora)
     contagem_dia["n"] += 1
 
@@ -112,7 +118,10 @@ def orientar(
         if not texto.strip():
             raise HTTPException(400, "Não consegui ler texto desse PDF (talvez seja escaneado).")
 
-        return orientar_candidato(texto[:MAX_TEXTO], vaga_texto)
+        resultado = orientar_candidato(texto[:MAX_TEXTO], vaga_texto)
+        # o texto volta só para o navegador da própria pessoa; o servidor não guarda nada
+        resultado["texto_curriculo"] = texto[:MAX_TEXTO]
+        return resultado
     except HTTPException:
         raise
     except Exception as erro:
@@ -126,3 +135,37 @@ def orientar(
         raise HTTPException(500, "Não consegui analisar agora. Tente de novo em instantes.")
     finally:
         os.remove(caminho)
+
+
+@app.post("/api/reescrever")
+def reescrever(
+    request: Request,
+    vaga_texto: str = Form(...),
+    curriculo_texto: str = Form(...),
+    sugestoes: str = Form(""),
+    atual: str = Form(""),
+    pedido: str = Form(""),
+):
+    if not curriculo_texto.strip() or len(curriculo_texto) > MAX_TEXTO + 1000:
+        raise HTTPException(400, "Não encontrei o texto do currículo. Faça a análise de novo.")
+    if len(vaga_texto) > MAX_VAGA:
+        raise HTTPException(400, "A descrição da vaga é longa demais.")
+    if len(pedido) > MAX_PEDIDO:
+        raise HTTPException(400, f"O pedido é longo demais (máximo de {MAX_PEDIDO} caracteres).")
+    if len(sugestoes) > MAX_JSON or len(atual) > MAX_JSON:
+        raise HTTPException(400, "Os dados enviados são grandes demais.")
+
+    checar_limites(ip_do_visitante(request), "reescrita", POR_HORA_REESCRITA)
+
+    try:
+        return reescrever_curriculo(
+            curriculo_texto, vaga_texto.strip(), sugestoes, atual, pedido.strip()
+        )
+    except Exception as erro:
+        print("Erro na reescrita:", type(erro).__name__)
+        mensagem = str(erro)
+        if "429" in mensagem or "RESOURCE_EXHAUSTED" in mensagem:
+            raise HTTPException(503, "O limite de uso da IA acabou por agora. Tente de novo mais tarde.")
+        if "503" in mensagem or "UNAVAILABLE" in mensagem:
+            raise HTTPException(503, "A IA está sobrecarregada. Tente de novo em alguns minutos.")
+        raise HTTPException(500, "Não consegui montar o currículo agora. Tente de novo em instantes.")
