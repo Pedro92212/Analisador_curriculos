@@ -284,13 +284,20 @@ async function gerarCv(){
   }catch(err){s.className="err";s.textContent=err.message;fala("Algo deu errado. Veja a mensagem ao lado do botão.");setExp("worried")}
   m.classList.remove("busy");b.disabled=false;
 }
-function baixarCv(){
+async function baixarCv(){
   if(!CVATUAL)return;
-  $("#cvprint").innerHTML=`<div class="cv">${cvHtml(CVATUAL,false)}</div>`;
-  $("#cvprint").innerHTML=paginar($("#cvprint").innerHTML);
-  document.title="Curriculo - "+(CVATUAL.nome||"melhorado");
-  fala("Abrindo a impressão. Escolha “Salvar como PDF” e desmarque “Cabeçalhos e rodapés”.");
-  setTimeout(()=>window.print(),80);
+  const bt=$("#baixarCv");bt.disabled=true;fala("Montando o PDF…");setExp("thinking");
+  try{
+    const fd=new FormData();fd.append("cv",JSON.stringify(CVATUAL));
+    const r=await fetch("/api/curriculo-pdf",{method:"POST",body:fd});
+    if(!r.ok)throw new Error();
+    const url=URL.createObjectURL(await r.blob());
+    const nome=String(CVATUAL.nome||"melhorado").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 -]+/g,"").trim()||"melhorado";
+    const l=document.createElement("a");l.href=url;l.download="Curriculo - "+nome+".pdf";
+    document.body.appendChild(l);l.click();l.remove();URL.revokeObjectURL(url);
+    fala("PDF pronto, sem data nem horário!");setExp("happy");
+  }catch(e){fala("Não consegui gerar o PDF. Tente de novo.");setExp("worried")}
+  bt.disabled=false;
 }
 addEventListener("afterprint",()=>{$("#relatorio").innerHTML="";$("#cvprint").innerHTML="";document.title=TITULO});
 

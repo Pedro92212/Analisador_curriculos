@@ -1,14 +1,17 @@
+import json
 import os
+import re
 import tempfile
 import time
 from collections import defaultdict, deque
 
 import pdfplumber
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 
 from extracao import extrair_texto
 from orientacao import orientar_candidato, reescrever_curriculo
+from pdf_curriculo import gerar_pdf
 
 # Versão pública: só a página do candidato. Nada é gravado em banco de dados
 # e o painel do recrutador NÃO é servido aqui.
@@ -27,6 +30,12 @@ POR_DIA_TOTAL = int(os.getenv("LIMITE_DIA_TOTAL", "100"))
 # controle de uso na memória (zera quando o servidor reinicia)
 visitas = defaultdict(deque)
 contagem_dia = {"dia": "", "n": 0}
+
+
+def limpar_texto(texto: str) -> str:
+    # Tira links deste próprio site. Eles aparecem no rodapé de PDFs que foram
+    # salvos pelo navegador e a IA acabava copiando o link para o contato.
+    return re.sub(r"https?://\S*onrender\.com\S*", "", texto, flags=re.I)
 
 
 def ip_do_visitante(request: Request) -> str:
@@ -114,7 +123,7 @@ def orientar(
         if paginas > MAX_PAGINAS:
             raise HTTPException(400, f"O PDF tem mais de {MAX_PAGINAS} páginas. Envie um currículo mais enxuto.")
 
-        texto = extrair_texto(caminho)
+        texto = limpar_texto(extrair_texto(caminho))
         if not texto.strip():
             raise HTTPException(400, "Não consegui ler texto desse PDF (talvez seja escaneado).")
 
@@ -169,3 +178,19 @@ def reescrever(
         if "503" in mensagem or "UNAVAILABLE" in mensagem:
             raise HTTPException(503, "A IA está sobrecarregada. Tente de novo em alguns minutos.")
         raise HTTPException(500, "Não consegui montar o currículo agora. Tente de novo em instantes.")
+
+
+@app.post("/api/curriculo-pdf")
+def curriculo_pdf(cv: str = Form(...)):
+    # Gera o PDF aqui no servidor: sem cabeçalho nem rodapé (data, horário, título).
+    # Não usa a IA e não guarda nada; o currículo vem do navegador e volta como PDF.
+    if len(cv) > MAX_JSON:
+        raise HTTPException(400, "Os dados enviados são grandes demais.")
+    try:
+        dados = json.loads(cv)
+        if not isinstance(dados, dict):
+            raise ValueError
+        pdf = gerar_pdf(dados)
+    except Exception:
+        raise HTTPException(400, "Não consegui montar o PDF.")
+    return Response(pdf, media_type="application/pdf")
