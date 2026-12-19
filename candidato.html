@@ -150,8 +150,8 @@ body{background:#fff!important;color:#111!important}
 <form class="card" id="fm">
   <label for="vx">Descrição da vaga</label>
   <textarea id="vx" name="vaga_texto" required placeholder="Cole aqui o anúncio da vaga: requisitos, atividades, diferenciais..."></textarea>
-  <label for="pdf">Seu currículo em PDF</label>
-  <input id="pdf" name="arquivo" type="file" accept="application/pdf" required>
+  <label for="pdf">Seu currículo (PDF ou Word)</label>
+  <input id="pdf" name="arquivo" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
   <button class="primary" id="env">Analisar meu currículo</button><span id="msg" role="status"></span>
   <label class="aceite"><input type="checkbox" name="aceite" required> <span>Li e concordo com a <a href="/privacidade" target="_blank" rel="noopener">política de privacidade</a>. Entendo que o texto do meu currículo será enviado à IA do Google para a análise.</span></label>
   <p class="priv">Este site é uma demonstração. A IA usada está no nível gratuito do Google, em que o conteúdo enviado pode ser usado para melhorar os produtos do Google. Se preferir, troque nome, e-mail e telefone por dados fictícios antes de enviar.</p>
@@ -238,7 +238,7 @@ function salvarPdf(){
 }
 const paginar=h=>`<table class="pg"><thead><tr><td><div class="esp"></div></td></tr></thead><tbody><tr><td>${h}</td></tr></tbody><tfoot><tr><td><div class="esp"></div></td></tr></tfoot></table>`;
 const TITULO=document.title;
-let CVATUAL=null;
+let CVATUAL=null,ARQ=null,PEDIDOS=[];
 const cvEsc=(s,marcar)=>{const t=esc(s);return marcar?t.replace(/\[[^\]]*\]/g,x=>`<mark>${x}</mark>`):t};
 function cvHtml(c,marcar){
   const E=s=>cvEsc(s,marcar),L=a=>Array.isArray(a)?a:[];
@@ -261,42 +261,66 @@ function mostrarCv(c){
   $("#cvArea").hidden=false;
   $("#cvAvisos").innerHTML=av.length?`<b>O que eu fiz e o que preciso de você</b><ul>${av.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
   $("#cvAvisos").hidden=!av.length;
-  $("#cvPreview").innerHTML=`<div class="cv">${cvHtml(c,true)}</div>`;
+  const prev=$("#cvPreview");
+  if(c.modo==="docx"){
+    const m=Array.isArray(c.mudancas)?c.mudancas:[];
+    prev.className="";
+    prev.innerHTML=`<p><b>Seu documento foi mantido como está.</b> A fonte, o tamanho e o espaçamento continuam os seus. Só mudei o que aparece abaixo.</p>`
+      +(m.length?m.map(x=>`<div class="sug">${x.antes?`<small>Antes</small><p class="antes">${esc(x.antes)}</p><small>Depois</small>`:`<small>Acrescentado</small>`}<p class="depois">${esc(x.depois)}</p></div>`).join(""):`<p class="empty">Não encontrei nada verdadeiro para acrescentar. Leia os avisos acima e me diga o que você quer incluir.</p>`);
+    $("#baixarCv").textContent="Baixar currículo em Word (.docx)";
+  }else{
+    prev.className="papel";
+    prev.innerHTML=`<div class="cv">${cvHtml(c,true)}</div>`;
+    $("#baixarCv").textContent="Baixar currículo em PDF";
+  }
   $("#gerarCv").textContent="Aplicar mudança";
 }
 async function gerarCv(){
   const s=$("#msgCv");
   if(!ULT||!ULT.r.texto_curriculo){s.className="err";s.textContent="Não encontrei o texto do currículo. Faça a análise de novo.";return}
-  const b=$("#gerarCv"),m=$("#mascote"),fd=new FormData();
+  const b=$("#gerarCv"),m=$("#mascote"),fd=new FormData(),pedido=$("#pedido").value.trim();
   fd.append("vaga_texto",ULT.vaga);
   fd.append("curriculo_texto",ULT.r.texto_curriculo);
   fd.append("sugestoes",JSON.stringify({sugestoes_curriculo:ULT.r.sugestoes_curriculo||[],palavras_chave_faltando:ULT.r.palavras_chave_faltando||[]}));
-  fd.append("atual",CVATUAL?JSON.stringify(CVATUAL):"");
-  fd.append("pedido",$("#pedido").value.trim());
+  let atual="";
+  if(CVATUAL&&CVATUAL.modo!=="docx"){const{estilo,...resto}=CVATUAL;atual=JSON.stringify(resto)}
+  fd.append("atual",atual);
+  fd.append("pedido",pedido);
+  fd.append("pedidos",[...PEDIDOS,pedido].filter(Boolean).join("\n"));
+  if(ARQ)fd.append("arquivo",ARQ);
   b.disabled=true;s.className="";s.textContent="Montando seu currículo… pode levar alguns segundos.";
   m.classList.add("busy");fala("Montando seu currículo…");setExp("thinking");
   try{
     const r=await fetch("/api/reescrever",{method:"POST",body:fd});
     const d=await r.json();
     if(!r.ok)throw new Error(d.detail||"Erro ao montar o currículo.");
-    mostrarCv(d);s.textContent="";$("#pedido").value="";
-    fala("Pronto! Confira o currículo, leia os avisos e peça mudanças se quiser.");setExp("happy");
+    mostrarCv(d);if(pedido)PEDIDOS.push(pedido);s.textContent="";$("#pedido").value="";
+    fala("Pronto! Confira o que mudou, leia os avisos e peça mais mudanças se quiser.");setExp("happy");
   }catch(err){s.className="err";s.textContent=err.message;fala("Algo deu errado. Veja a mensagem ao lado do botão.");setExp("worried")}
   m.classList.remove("busy");b.disabled=false;
 }
 async function baixarCv(){
   if(!CVATUAL)return;
-  const bt=$("#baixarCv");bt.disabled=true;fala("Montando o PDF…");setExp("thinking");
+  const bt=$("#baixarCv");bt.disabled=true;fala("Preparando o arquivo…");setExp("thinking");
   try{
-    const fd=new FormData();fd.append("cv",JSON.stringify(CVATUAL));
-    const r=await fetch("/api/curriculo-pdf",{method:"POST",body:fd});
-    if(!r.ok)throw new Error();
-    const url=URL.createObjectURL(await r.blob());
-    const nome=String(CVATUAL.nome||"melhorado").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 -]+/g,"").trim()||"melhorado";
-    const l=document.createElement("a");l.href=url;l.download="Curriculo - "+nome+".pdf";
-    document.body.appendChild(l);l.click();l.remove();URL.revokeObjectURL(url);
-    fala("PDF pronto, sem data nem horário!");setExp("happy");
-  }catch(e){fala("Não consegui gerar o PDF. Tente de novo.");setExp("worried")}
+    let blob,nome;
+    if(CVATUAL.modo==="docx"){
+      const bin=atob(CVATUAL.arquivo_b64),u=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+      blob=new Blob([u],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+      nome=(ARQ&&ARQ.name?ARQ.name.replace(/\.docx$/i,""):"Curriculo")+" (melhorado).docx";
+    }else{
+      const fd=new FormData();fd.append("cv",JSON.stringify(CVATUAL));
+      const r=await fetch("/api/curriculo-pdf",{method:"POST",body:fd});
+      if(!r.ok)throw new Error();
+      blob=await r.blob();
+      const n=String(CVATUAL.nome||"melhorado").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 -]+/g,"").trim()||"melhorado";
+      nome="Curriculo - "+n+".pdf";
+    }
+    const url=URL.createObjectURL(blob),l=document.createElement("a");
+    l.href=url;l.download=nome;document.body.appendChild(l);l.click();l.remove();URL.revokeObjectURL(url);
+    fala(CVATUAL.modo==="docx"?"Word pronto! Abra e confira antes de enviar.":"PDF pronto, sem data nem horário!");setExp("happy");
+  }catch(e){fala("Não consegui gerar o arquivo. Tente de novo.");setExp("worried")}
   bt.disabled=false;
 }
 addEventListener("afterprint",()=>{$("#relatorio").innerHTML="";$("#cvprint").innerHTML="";document.title=TITULO});
@@ -305,7 +329,7 @@ function mostrar(r,vagaTxt){
   const n=Math.max(0,Math.min(100,Math.round(+r.nota||0)));
   const ev=registrar(vagaTxt,n,r);
   ULT={r,n,ev,vaga:vagaTxt};
-  CVATUAL=null;
+  CVATUAL=null;PEDIDOS=[];
   const R=42,L=2*Math.PI*R;
   $("#res").innerHTML=`
   <div class="card top"><svg class="ring" viewBox="0 0 100 100" role="img" aria-label="Compatibilidade ${n} de 100"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--soft)" stroke-width="9"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="${cor(n)}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${L*n/100} ${L}" transform="rotate(-90 50 50)"/><text x="50" y="59" text-anchor="middle">${n}</text></svg><p>${esc(r.resumo)}</p></div>
@@ -318,7 +342,7 @@ function mostrar(r,vagaTxt){
   <div class="card"><h2 class="p">Palavras-chave da vaga que não aparecem no seu currículo</h2>${(r.palavras_chave_faltando||[]).length?`<div class="chips">${r.palavras_chave_faltando.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`:`<p class="empty">Nenhuma. Seu texto já usa os termos principais.</p>`}</div>
   <div class="card"><h2 class="g">Sugestões para reescrever</h2>${(r.sugestoes_curriculo||[]).length?r.sugestoes_curriculo.map(x=>`<div class="sug"><small>Antes</small><p class="antes">${esc(x.trecho)}</p><small>Depois</small><p class="depois">${esc(x.sugestao)}</p></div>`).join(""):`<p class="empty">Sem sugestões de reescrita desta vez.</p>`}</div>
   <div class="card" id="cardReescrever"><h2 class="g">Quer que eu monte seu currículo melhorado?</h2>
-  <p class="empty">Eu aplico as sugestões usando só o que já está no seu currículo, sem inventar nada. Você pode pedir mudanças e eu refaço. Depois é só baixar em PDF.</p>
+  <p class="empty">Eu mantenho o seu currículo do jeito que ele está, com a sua fonte e o seu espaçamento, e só acrescento o que for verdadeiro. Se você enviou Word, eu edito o seu próprio documento. Se enviou PDF, eu recrio com fonte, tamanho e margens parecidos. Você pode pedir mudanças e eu refaço.</p>
   <label for="pedido">Quer mudar ou acrescentar algo? (opcional)</label>
   <textarea id="pedido" maxlength="1000" placeholder="Ex.: coloque meu inglês como intermediário, destaque meus projetos, deixe o resumo mais curto..."></textarea>
   <div class="rowbtn"><button class="primary" type="button" id="gerarCv">Gerar currículo melhorado</button><span id="msgCv" role="status"></span></div>
@@ -351,7 +375,7 @@ $("#fm").onsubmit=async e=>{
     const r=await fetch("/api/orientar",{method:"POST",body:fd});
     const d=await r.json();
     if(!r.ok)throw new Error(d.detail||"Erro ao analisar.");
-    s.textContent="";mostrar(d,fd.get("vaga_texto"));
+    ARQ=fd.get("arquivo");s.textContent="";mostrar(d,fd.get("vaga_texto"));
   }catch(err){s.className="err";s.textContent=err.message;fala("Algo deu errado. Veja a mensagem ao lado do botão.");setExp("worried")}
   m.classList.remove("busy");b.disabled=false;
 };
