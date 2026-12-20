@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Política de privacidade</title>
-<meta name="claude:search" content="Política de privacidade de um site de demonstração que analisa currículos com IA: quais dados são enviados, como são usados, o que fica guardado e como falar com o responsável. Texto simples em português, escrito para a LGPD.">
+<meta name="claude:search" content="Política de privacidade de um site de demonstração que analisa currículos em PDF ou Word com IA: quais dados são enviados, como são usados, o que fica guardado, quais serviços de terceiros participam e como falar com o responsável. Texto simples em português, escrito para a LGPD.">
 <style>
 :root{--bg:#f5f3ff;--surface:#fff;--ink:#1e1b4b;--mute:#6b6490;--line:#e4defa;--brand:#7C3AED}
 @media (prefers-color-scheme:dark){:root{--bg:#0f0a1f;--surface:#1e1433;--ink:#f5f3ff;--mute:#a99ccf;--line:#2e2250;--brand:#a78bfa;color-scheme:dark}}
@@ -24,28 +24,40 @@ a{color:var(--brand)}
 <main>
 <div class="card">
 <h1>Política de privacidade</h1>
-<p class="mute">Última atualização: dezembro de 2026. Este site é uma demonstração.</p>
+<p class="mute">Última atualização: 20 de dezembro de 2026. Este site é uma demonstração.</p>
 
 <h2>O que o site faz</h2>
-<p>Você envia um currículo em PDF e a descrição de uma vaga. O site mostra uma nota de compatibilidade, o que falta, sugestões para melhorar o texto e perguntas de entrevista.</p>
+<p>Você envia um currículo em PDF ou Word (.docx) e a descrição de uma vaga. O site mostra uma nota de compatibilidade, o que falta, sugestões para melhorar o texto e perguntas de entrevista. Se você pedir, ele também gera uma versão melhorada do currículo, mantendo o visual do seu arquivo original (fonte, tamanho e espaçamento).</p>
 
 <h2>Quais dados são tratados</h2>
 <ul>
-<li>O arquivo PDF do currículo e o texto extraído dele.</li>
+<li>O arquivo do currículo (PDF ou Word) e o texto extraído dele. Currículos costumam ter dados pessoais, como nome, e-mail, telefone e endereço.</li>
 <li>O texto da vaga que você cola.</li>
+<li>Os pedidos de mudança que você escrever ao gerar o currículo melhorado.</li>
 </ul>
 
 <h2>Como são usados</h2>
 <ul>
-<li>Só para gerar a análise que você pediu.</li>
-<li>O PDF é lido de forma temporária no servidor e apagado logo depois. O site não grava seu currículo nem o resultado em banco de dados.</li>
+<li>Só para gerar a análise e o currículo que você pediu.</li>
+<li>O arquivo é lido de forma temporária no servidor e descartado logo depois. O site não grava seu currículo nem o resultado em banco de dados.</li>
+<li>O tratamento é feito com base no seu consentimento, dado ao marcar a caixa de concordância antes de enviar. Você pode deixar de usar o site a qualquer momento.</li>
 </ul>
+
+<h2>Como o currículo melhorado é gerado</h2>
+<p>Para manter o visual do seu currículo, o arquivo original é enviado ao servidor mais uma vez no momento em que você pede a versão melhorada. Se ele for Word, o servidor edita uma cópia do seu documento na memória e devolve o arquivo para você baixar. Se for PDF, o servidor lê apenas o estilo (tipo de letra, tamanhos, margens e títulos) para montar um PDF parecido. O arquivo novo é entregue direto ao seu navegador e o servidor não guarda cópia dele, nem do original.</p>
 
 <h2>Envio para a IA do Google</h2>
 <p>O texto do currículo e da vaga é enviado à API Gemini, do Google, para gerar a análise. Esta demonstração usa o nível gratuito dessa API. Nesse nível, o Google pode usar o conteúdo enviado para melhorar seus produtos, e revisores humanos podem ler o material. Por isso, se preferir, troque nome, e-mail e telefone por dados fictícios antes de enviar. Não envie currículos de outras pessoas sem a autorização delas. Se você usar o botão para gerar um currículo melhorado, o texto do currículo e os seus pedidos de mudança também são enviados à IA, a cada pedido. Esse texto fica apenas na memória da página aberta e some quando você fecha ou atualiza a página.</p>
 
 <h2>O que fica no seu navegador</h2>
-<p>O histórico de notas por vaga (só números e palavras-chave, sem o texto do currículo) fica guardado no seu próprio navegador, para mostrar sua evolução. Você pode apagar esse histórico na página de resultado ou limpando os dados do navegador.</p>
+<p>O histórico de notas por vaga (só números e palavras-chave, sem o texto do currículo) fica guardado no seu próprio navegador, para mostrar sua evolução. Você pode apagar esse histórico na página de resultado ou limpando os dados do navegador. O site não usa cookies de publicidade nem ferramentas de análise de audiência.</p>
+
+<h2>Serviços de terceiros</h2>
+<ul>
+<li><strong>Google (Gemini):</strong> recebe o texto do currículo e da vaga para gerar as análises, como explicado acima.</li>
+<li><strong>Google Fonts:</strong> as fontes das páginas são carregadas dos servidores do Google, que podem registrar o seu endereço IP quando isso acontece.</li>
+<li><strong>Render:</strong> serviço de hospedagem em que o site roda.</li>
+</ul>
 
 <h2>Registros técnicos</h2>
 <p>O serviço de hospedagem pode registrar o endereço IP e o horário dos acessos. O site também usa seu IP, apenas na memória e de forma temporária, para limitar o número de análises por hora. O conteúdo dos currículos não é escrito nos registros.</p>
@@ -54,7 +66,7 @@ a{color:var(--brand)}
 <p>Pela LGPD, você pode pedir informações sobre os seus dados, correção ou eliminação. Como o site não guarda currículos, normalmente não há nada armazenado para apagar, mas você pode escrever para o contato abaixo.</p>
 
 <h2>Responsável e contato</h2>
-<p>Pedro Henrique macedo nunes — pedrohenriquenunes401@gmail.com</p>
+<p>Pedro Henrique Macedo Nunes — pedrohenriquenunes401@gmail.com</p>
 
 <h2>Mudanças</h2>
 <p>Se esta política mudar, a data no topo será atualizada.</p>
