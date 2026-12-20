@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse, Response
 from extracao import extrair_texto
 from orientacao import orientar_candidato, reescrever_curriculo
 from pdf_curriculo import gerar_pdf
+from pdf_plano import gerar_plano_pdf
 from docx_texto import extrair_texto_docx
 from docx_editar import editar_docx
 from pdf_estilo import estilo_do_pdf
@@ -227,6 +228,22 @@ def curriculo_pdf(cv: str = Form(...)):
         if not isinstance(dados, dict):
             raise ValueError
         pdf = gerar_pdf(dados, dados.get("estilo"))
+    except Exception:
+        raise HTTPException(400, "Não consegui montar o PDF.")
+    return Response(pdf, media_type="application/pdf")
+
+
+@app.post("/api/plano-pdf")
+def plano_pdf(dados: str = Form(...)):
+    # PDF do plano de melhoria, gerado aqui: sem cabeçalho nem rodapé (data, horário, título).
+    # Não usa a IA e não guarda nada; os dados vêm do navegador e voltam como PDF.
+    if len(dados) > MAX_JSON * 2:
+        raise HTTPException(400, "Os dados enviados são grandes demais.")
+    try:
+        conteudo = json.loads(dados)
+        if not isinstance(conteudo, dict):
+            raise ValueError
+        pdf = gerar_plano_pdf(conteudo)
     except Exception:
         raise HTTPException(400, "Não consegui montar o PDF.")
     return Response(pdf, media_type="application/pdf")

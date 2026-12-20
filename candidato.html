@@ -213,30 +213,24 @@ function cardEvolucao(ev){
 
 /* baixar em PDF: monta um relatório limpo e abre a impressão do navegador (nada fica guardado) */
 let ULT=null;
-function salvarPdf(){
+async function salvarPdf(){
   if(!ULT)return;
-  const{r,n,ev,vaga}=ULT;
-  const lis=a=>a&&a.length?`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`:"<p>Nada por aqui.</p>";
-  const corN=n>=70?"#059669":n>=50?"#b87408":"#c4493b";
-  const v=String(vaga||"").trim();
-  const kw=r.palavras_chave_faltando||[];
-  $("#relatorio").innerHTML=`<h1>Plano de melhoria do currículo</h1>
-  <p>Gerado em ${new Date().toLocaleDateString("pt-BR")}</p>
-  <p><small>Vaga</small><br>${esc(v.slice(0,200))}${v.length>200?"…":""}</p>
-  <p class="nota" style="color:${corN}">${n}<span style="font-size:14px;color:#666;font-weight:400"> / 100 de compatibilidade</span></p>
-  <p>${esc(r.resumo)}</p>
-  ${ev&&ev.ant?`<p>Suas notas para esta vaga: ${ev.h.map(x=>x.n).join(" → ")}</p>`:""}
-  <h2>O que você já tem</h2>${lis((r.requisitos_atendidos||[]).map(esc))}
-  <h2>O que falta</h2>${lis((r.requisitos_faltando||[]).map(x=>`<b>${esc(x.requisito)}</b><br>${esc(x.como_resolver)}`))}
-  <h2>Palavras-chave da vaga que faltam</h2>${kw.length?kw.map(x=>`<span class="kw">${esc(x)}</span>`).join(""):"<p>Nenhuma.</p>"}
-  <h2>Sugestões para reescrever</h2>${(r.sugestoes_curriculo||[]).length?r.sugestoes_curriculo.map(x=>`<div class="caixa"><small>Antes</small><p>${esc(x.trecho)}</p><small>Depois</small><p>${esc(x.sugestao)}</p></div>`).join(""):"<p>Sem sugestões desta vez.</p>"}
-  <h2>Perguntas que podem aparecer na entrevista</h2>${(r.perguntas_entrevista||[]).length?r.perguntas_entrevista.map(x=>`<div class="caixa"><b>${esc(x.pergunta)}</b><p>Como responder: ${esc(x.dica)}</p></div>`).join(""):"<p>Sem perguntas desta vez.</p>"}
-  <p class="rodape">Estimativa feita por IA, que pode errar. Aplique só o que for verdadeiro sobre você.</p>`;
-  $("#relatorio").innerHTML=paginar($("#relatorio").innerHTML);
-  fala("Abrindo a impressão. Escolha “Salvar como PDF” como destino.");setExp("happy");
-  setTimeout(()=>window.print(),80);
+  const bt=$("#baixarPdf");bt.disabled=true;fala("Montando o PDF…");setExp("thinking");
+  try{
+    const{r,n,ev,vaga}=ULT;
+    const dados={nota:n,vaga:String(vaga||"").trim().slice(0,200),resumo:r.resumo||"",
+      atendidos:r.requisitos_atendidos||[],faltando:r.requisitos_faltando||[],palavras:r.palavras_chave_faltando||[],
+      sugestoes:r.sugestoes_curriculo||[],perguntas:r.perguntas_entrevista||[],historico:ev&&ev.ant?ev.h.map(x=>x.n):[]};
+    const fd=new FormData();fd.append("dados",JSON.stringify(dados));
+    const resp=await fetch("/api/plano-pdf",{method:"POST",body:fd});
+    if(!resp.ok)throw new Error();
+    const url=URL.createObjectURL(await resp.blob()),l=document.createElement("a");
+    l.href=url;l.download="Plano de melhoria do curriculo.pdf";
+    document.body.appendChild(l);l.click();l.remove();URL.revokeObjectURL(url);
+    fala("PDF pronto, sem data nem horário!");setExp("happy");
+  }catch(e){fala("Não consegui gerar o PDF. Tente de novo.");setExp("worried")}
+  bt.disabled=false;
 }
-const paginar=h=>`<table class="pg"><thead><tr><td><div class="esp"></div></td></tr></thead><tbody><tr><td>${h}</td></tr></tbody><tfoot><tr><td><div class="esp"></div></td></tr></tfoot></table>`;
 const TITULO=document.title;
 let CVATUAL=null,ARQ=null,PEDIDOS=[];
 const cvEsc=(s,marcar)=>{const t=esc(s);return marcar?t.replace(/\[[^\]]*\]/g,x=>`<mark>${x}</mark>`):t};
