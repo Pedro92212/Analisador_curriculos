@@ -87,6 +87,12 @@ def privacidade():
     return FileResponse("privacidade.html")
 
 
+@app.get("/og.png")
+def imagem_previa():
+    # imagem que aparece quando o link é compartilhado (LinkedIn, WhatsApp etc.)
+    return FileResponse("og.png", media_type="image/png")
+
+
 @app.get("/saude")
 def saude():
     return {"status": "ok"}
