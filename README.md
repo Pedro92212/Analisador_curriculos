@@ -124,4 +124,5 @@ privacidade.html    Política de privacidade
 - **Privacidade faz parte do projeto.** A versão pública não grava nada em banco, pede concordância com a política.
 ## Autor
 
-**Pedro Henrique** — [GitHub](https://github.com/Pedro92212) · [LinkedIn](www.linkedin.com/in/pedrohenriqnunes1)
+**Pedro Henrique** — [GitHub](https://github.com/Pedro92212) · [LinkedIn](https://www.linkedin.com/in/pedrohenriqnunes1)
+
