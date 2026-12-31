@@ -97,8 +97,9 @@ def _consolidar(r):
         if situacao == "atendido":
             atendidos.append(f"{requisito} \u2014 {evidencia}" if evidencia else requisito)
         else:
-            if situacao == "parcial":
-                atendidos.append(f"{requisito} (em parte)" + (f" \u2014 {evidencia}" if evidencia else ""))
+            # "parcial" aparece só em "O que falta", dizendo o que a pessoa já tem
+            if situacao == "parcial" and evidencia:
+                como = f"Hoje você tem: {evidencia.rstrip('.')}. {como}".strip()
             faltando.append({"requisito": requisito, "como_resolver": como})
 
     if total:
@@ -173,6 +174,7 @@ Regras:
 - Se o PEDIDO trouxer uma informação nova (um idioma, um curso, uma ferramenta), inclua do jeito que a pessoa disse, sem aumentar o nível nem o tempo.
 - Se o PEDIDO pedir algo que contradiz o currículo ou aumenta os fatos (mudar datas, dizer que concluiu um curso em andamento, aumentar anos de experiência, criar cargos), não faça essa parte e explique em "avisos".
 - Mantenha nome, e-mail, telefone e links exatamente como no original. Eles vão em "nome" e "contato".
+- Nunca apague nem mude o nível de uma habilidade ou idioma (básico, intermediário, avançado, fluente) nem a situação de um curso, a menos que o PEDIDO fale daquele item. A vaga pedir um nível maior não é motivo.
 - Formação em andamento continua em andamento (por exemplo: "cursando, previsão de conclusão em julho de 2028"). Hoje é {hoje}.
 - Se faltar uma informação que só a pessoa pode dar, deixe o espaço entre colchetes, como [preencher: cidade onde mora].
 - "periodo" deve ser copiado do original, no mesmo formato.
@@ -252,6 +254,7 @@ Regras:
 - Se a vaga pede algo que o documento não mostra, NÃO inclua. Se a pessoa puder ter essa experiência, faça uma pergunta curta em "avisos".
 - Se o PEDIDO trouxer uma informação nova (um idioma, um curso, uma ferramenta), inclua do jeito que a pessoa disse, no lugar certo do documento, sem aumentar nível nem tempo.
 - Se o PEDIDO pedir algo que contradiz o documento ou aumenta os fatos (mudar datas, dizer que concluiu um curso em andamento, aumentar anos de experiência), não faça essa parte e explique em "avisos".
+- Nunca apague nem mude o nível de uma habilidade ou idioma (básico, intermediário, avançado, fluente) nem a situação de um curso, a menos que o PEDIDO fale daquele item. A vaga pedir um nível maior não é motivo.
 - Formação em andamento continua em andamento. Hoje é {hoje}.
 - Não apague nada. Não mude nome, e-mail, telefone, links, cargos, empresas e datas.
 - Se faltar uma informação que só a pessoa pode dar, deixe o espaço entre colchetes, como [preencher: cidade onde mora].

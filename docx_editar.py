@@ -61,6 +61,22 @@ def _numeros(s):
     return set(re.findall(r"\d+", s or ""))
 
 
+NIVEIS = r"b[áa]sic[oa]|intermedi[áa]ri[oa]|avan[çc]ad[oa]|fluente|cursando|em andamento|previs[ãa]o|incomplet[oa]|trancad[oa]"
+
+
+def _apaga_nivel(antes, depois, pedido):
+    """True se a edição tira um nível ou a situação de um curso sem a pessoa ter pedido."""
+    antes, depois = antes.lower(), depois.lower()
+    do_pedido = set(re.findall(r"\w{4,}", pedido.lower()))
+    for trecho in re.split(r"[·•;,|]", antes):  # cada item de uma lista de habilidades
+        for nivel in re.findall(NIVEIS, trecho):
+            if depois.count(nivel) >= antes.count(nivel) or trecho.strip() in depois:
+                continue
+            if not do_pedido & (set(re.findall(r"\w{4,}", trecho)) - {"nível", "curso"}):
+                return True
+    return False
+
+
 def editar_docx(dados, vaga, sugestoes, pedido):
     doc = Document(io.BytesIO(dados))
     paras = _paragrafos(doc)
@@ -97,6 +113,9 @@ def editar_docx(dados, vaga, sugestoes, pedido):
         if tipo == "substituir":
             antes = alvo.text.strip()
             if antes == texto:
+                continue
+            if _apaga_nivel(antes, texto, pedido):
+                avisos.append(f'Não apliquei uma mudança que tirava o nível ou a situação de: "{antes}".')
                 continue
             _definir_texto(alvo, texto)
             mudancas.append({"antes": antes, "depois": texto})
